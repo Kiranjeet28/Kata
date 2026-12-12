@@ -23,6 +23,17 @@ This file defines the rules the AI agent must follow in this project. Always kee
 - Agent.md must always be part of the context.
 - Read it before every task and follow it.
 
+### Rule 4: Update the changelog for feature changes
+- Whenever a feature is added, deleted, or updated, document the change in `CHANGELOG.md`.
+- Add each feature change as a dated entry under the appropriate `Added`, `Changed`, or `Removed` section.
+- Include a short summary of the feature change and the relevant file or feature name.
+- Do not update the changelog for documentation-only edits or other changes with no feature impact.
+
+### Rule 5: Check feature test readiness before code changes
+- Before changing feature code, inspect whether the feature has an applicable test script and whether its required test environment is available and configured.
+- Do not run scripts or commands without the user's approval, as required by Rule 2.
+- If the test script or required environment is missing or not ready, tell the user and ask how to proceed before changing feature code.
+
 ## 3. Backend Rules (`backend/`)
 
 - Stack: Node.js, Express, TypeScript only.
