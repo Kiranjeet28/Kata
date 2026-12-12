@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useEventBookings } from '../context/eventBookingState'
 import { normalizeApiError } from '../utils/errors'
-import { Button, Dialog, Feedback, Input } from './ui'
+import { Button, Dialog, ErrorMessage, Form, Input, SuccessNotification } from './ui'
 
 export function BookTicketsForm({ eventId, eventName }: { eventId: string; eventName: string }) {
   const { createBooking } = useEventBookings()
@@ -41,14 +41,14 @@ export function BookTicketsForm({ eventId, eventName }: { eventId: string; event
   return (
     <div className="space-y-3">
       <Button aria-haspopup="dialog" onClick={() => { setError(''); setConfirmed(false); setOpen(true) }}>Book tickets</Button>
-      {confirmed && <Feedback kind="success" message="Booking confirmed." />}
-      <Dialog title="Book tickets" open={open} onClose={() => { if (!pending) setOpen(false) }}>
-        <form onSubmit={submit} className="form-fields">
+      {confirmed && <SuccessNotification message="Booking confirmed." onDismiss={() => setConfirmed(false)} />}
+      <Dialog title="Book tickets" open={open} closeDisabled={pending} onClose={() => setOpen(false)}>
+        <Form pending={pending} onSubmit={submit}>
           <p>{eventName}</p>
           <Input label="Tickets" name="quantity" type="number" min={1} step={1} required defaultValue={1} />
-          {error && <Feedback kind="error" message={error} />}
+          {error && <ErrorMessage error={error} variant="inline" />}
           <Button type="submit" loading={pending}>Confirm booking</Button>
-        </form>
+        </Form>
       </Dialog>
     </div>
   )

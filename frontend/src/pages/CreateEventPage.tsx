@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { PageSection } from '../components/PageSection'
-import { Button, Feedback, Input } from '../components/ui'
+import { Button, ErrorMessage, Form, Input } from '../components/ui'
 import { routes } from '../config/app'
 import { useEventBookings } from '../context/eventBookingState'
 import { navigate } from '../routes/navigation'
@@ -42,15 +42,15 @@ export default function CreateEventPage() {
   return (
     <div className="form-panel rounded-xl border border-border bg-surface p-6">
       <PageSection title="Create event">
-        <form onSubmit={submit} className="form-fields">
+        <Form pending={pending} onSubmit={submit}>
           <Input label="Event name" name="name" required />
           <Input label="Venue" name="venue" required />
           <Input label="Category" name="category" required />
           <Input label="Date and time" name="date" type="datetime-local" required />
           <Input label="Price" name="price" type="number" min={0} step="any" required />
-          {error && <Feedback kind="error" message={error} />}
+          {error && <ErrorMessage error={error} variant="inline" />}
           <Button type="submit" loading={pending}>Create event</Button>
-        </form>
+        </Form>
         <RouteLink to={routes.adminEvents}>Back to manage events</RouteLink>
       </PageSection>
     </div>

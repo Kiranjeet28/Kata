@@ -168,7 +168,7 @@ describe('application routes and access', () => {
     respondToApp()
     await open(routes.login)
 
-    const navigation = await screen.findByRole('navigation')
+    const navigation = await screen.findByRole('navigation', { name: 'Main navigation' })
     fireEvent.click(within(navigation).getByRole('link', { name: /events/i }))
 
     expect(await screen.findByRole('heading', { name: event.name })).toBeTruthy()

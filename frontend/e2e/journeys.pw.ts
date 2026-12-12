@@ -43,13 +43,13 @@ test('a regular user cannot see admin navigation or enter a direct admin URL', a
   await page.goto('/admin/events')
 
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0)
 })
 
 test('an admin can reach event management through the admin dashboard', async ({ page }) => {
   await mockApi(page, { user: adminUser })
   await page.goto('/events')
-  await page.getByRole('navigation').getByRole('link', { name: 'Admin', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Admin', exact: true }).click()
   await page.getByRole('link', { name: 'Manage events' }).click()
 
   await expect(page.getByRole('table', { name: 'Manage events' })).toBeVisible()
@@ -64,7 +64,7 @@ test('a failed catalog request shows its error and recovers on retry', async ({ 
   await mockApi(page, { overrides: [failOnce] })
   await page.goto('/events')
 
-  await expect(page.getByRole('alert')).toHaveText('Events are temporarily unavailable')
+  await expect(page.getByRole('alert')).toContainText('Events are temporarily unavailable')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: browserEvents[0].name })).toBeVisible()
 })

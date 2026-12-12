@@ -2,15 +2,27 @@ import { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Button } from './Button'
 
-const focusable = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
+const focusable = 'button, a[href], input:not([type="hidden"]), select, textarea, [tabindex]'
 
-export function Dialog({ title, open, onClose, children }: {
+function tabStops(dialog: HTMLDialogElement) {
+  return [...dialog.querySelectorAll<HTMLElement>(focusable)].filter((control) =>
+    control.tabIndex >= 0 &&
+    !control.matches(':disabled, [aria-disabled="true"]') &&
+    !control.closest('[hidden], [inert], [aria-hidden="true"]') &&
+    (typeof control.checkVisibility !== 'function' || control.checkVisibility({ visibilityProperty: true })),
+  )
+}
+
+export function Dialog({ title, open, onClose, closeDisabled = false, describedBy, children }: {
   title: string
   open: boolean
   onClose(): void
+  closeDisabled?: boolean
+  describedBy?: string
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
 
   useEffect(() => {
@@ -20,7 +32,8 @@ export function Dialog({ title, open, onClose, children }: {
 
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open', '')
-    dialog.querySelector<HTMLElement>(focusable)?.focus()
+    const initialFocus = tabStops(dialog)[0] ?? titleRef.current
+    initialFocus?.focus()
 
     return () => {
       if (typeof dialog.close === 'function') dialog.close()
@@ -29,21 +42,37 @@ export function Dialog({ title, open, onClose, children }: {
     }
   }, [open])
 
+  useEffect(() => {
+    const dialog = ref.current
+    const active = document.activeElement
+    if (open && closeDisabled && dialog && (!dialog.contains(active) || active?.matches(':disabled'))) {
+      titleRef.current?.focus()
+    }
+  }, [open, closeDisabled])
+
+  function close() {
+    if (!closeDisabled) onClose()
+  }
+
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key === 'Escape') {
       event.preventDefault()
-      onClose()
+      close()
+      return
     }
     if (event.key !== 'Tab') return
-    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(focusable)]
+
+    const controls = tabStops(event.currentTarget)
     const first = controls.at(0)
     const last = controls.at(-1)
-    if (event.shiftKey && document.activeElement === first && last) {
+    const active = document.activeElement
+    if (!first || !last) {
       event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last && first) {
+      titleRef.current?.focus()
+    } else if (!controls.some((control) => control === active) || active === (event.shiftKey ? first : last)) {
       event.preventDefault()
-      first.focus()
+      const target = event.shiftKey ? last : first
+      target.focus()
     }
   }
 
@@ -53,14 +82,15 @@ export function Dialog({ title, open, onClose, children }: {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       aria-modal="true"
       className="ui-dialog"
       onKeyDown={handleKeys}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onCancel={(event) => { event.preventDefault(); close() }}
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <h2 id={titleId}>{title}</h2>
-        <Button variant="outline" onClick={onClose} aria-label={'Close ' + title}>Close</Button>
+        <h2 ref={titleRef} tabIndex={-1} id={titleId}>{title}</h2>
+        <Button variant="outline" size="sm" disabled={closeDisabled} onClick={close} aria-label={'Close ' + title}>Close</Button>
       </div>
       {children}
     </dialog>

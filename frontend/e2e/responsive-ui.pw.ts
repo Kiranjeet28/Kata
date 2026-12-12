@@ -52,7 +52,11 @@ test('opens mobile navigation with the keyboard and exposes its expanded state',
   await page.keyboard.press('Enter')
   await expect(menu).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('navigation', { name: /main navigation/i }).getByRole('link', { name: /^events$/i })).toBeFocused()
+  const navigation = page.getByRole('navigation', { name: /main navigation/i })
+  await expect(navigation.getByRole('link', { name: /^events$/i })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).toBeFocused()
 })
 
 test('contains keyboard focus in the booking dialog and restores focus on Escape', async ({ page }) => {

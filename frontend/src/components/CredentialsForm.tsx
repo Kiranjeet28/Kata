@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { LoginInput } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
-import { Button, Feedback, Input } from './ui'
+import { Button, ErrorMessage, Form, Input } from './ui'
 
 type Props = {
   action: string
@@ -31,11 +31,11 @@ export function CredentialsForm({ action, registration = false, onSubmit }: Prop
   }
 
   return (
-    <form onSubmit={submit} className="form-fields">
+    <Form pending={submitting} onSubmit={submit}>
       <Input label="Email" type="email" name="email" autoComplete="email" required />
       <Input label="Password" type="password" name="password" autoComplete={registration ? 'new-password' : 'current-password'} minLength={registration ? 8 : undefined} required />
-      {error && <Feedback kind="error" message={error} />}
+      {error && <ErrorMessage error={error} variant="inline" />}
       <Button type="submit" loading={submitting}>{action}</Button>
-    </form>
+    </Form>
   )
 }

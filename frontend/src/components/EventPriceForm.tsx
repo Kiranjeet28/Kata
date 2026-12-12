@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { useEventBookings } from '../context/eventBookingState'
 import type { Event } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
-import { Button, Dialog, Feedback, Input } from './ui'
+import { Button, Dialog, ErrorMessage, Form, Input, SuccessNotification } from './ui'
 
 export function EventPriceForm({ event }: { event: Event }) {
   const { updateEvent } = useEventBookings()
@@ -38,14 +38,14 @@ export function EventPriceForm({ event }: { event: Event }) {
   return (
     <div className="space-y-2">
       <Button variant="outline" aria-haspopup="dialog" onClick={() => { setSaved(false); setError(''); setOpen(true) }}>Edit event</Button>
-      {saved && <Feedback kind="success" message="Price updated." />}
-      <Dialog title="Edit event" open={open} onClose={() => { if (!pending) setOpen(false) }}>
-        <form onSubmit={submit} className="form-fields">
+      {saved && <SuccessNotification message="Price updated." onDismiss={() => setSaved(false)} />}
+      <Dialog title="Edit event" open={open} closeDisabled={pending} onClose={() => setOpen(false)}>
+        <Form pending={pending} onSubmit={submit}>
           <p>{event.name}</p>
           <Input label="Price" type="number" name="price" min={0} step="any" defaultValue={event.price} required />
-          {error && <Feedback kind="error" message={error} />}
+          {error && <ErrorMessage error={error} variant="inline" />}
           <Button type="submit" loading={pending}>Save changes</Button>
-        </form>
+        </Form>
       </Dialog>
     </div>
   )

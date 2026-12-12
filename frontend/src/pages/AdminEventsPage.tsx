@@ -14,7 +14,7 @@ export default function AdminEventsPage() {
   return (
     <PageSection title="Manage events">
       <RouteLink to={routes.adminCreateEvent} className="font-semibold">Create event</RouteLink>
-      {(catalog.status === 'idle' || catalog.status === 'loading') && <Feedback kind="loading" message="Loading events…" />}
+      {(catalog.status === 'idle' || catalog.status === 'loading') && <Feedback kind="loading" message="Loading events…" loadingVariant="table" />}
       {catalog.error && <Feedback kind="error" message={catalog.error.message} action={<Button variant="outline" onClick={() => { void loadEvents(true) }}>Try again</Button>} />}
       {catalog.status === 'ready' && !catalog.data.events.length && <Feedback kind="empty" message="No upcoming events." />}
       {catalog.data.events.length > 0 && (

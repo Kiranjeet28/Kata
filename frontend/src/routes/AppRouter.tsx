@@ -9,6 +9,7 @@ import { routeRegistry } from './routeRegistry'
 import { RouteLink } from './RouteLink'
 
 const routeTable = new Map(routeRegistry.map(({ path, access, load }) => [path, { access, Page: lazy(load) }]))
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 
 function LoginRedirect({ from }: { from: string }) {
   useEffect(() => { navigate(routes.login, true, { returnTo: from }) }, [from])
@@ -20,9 +21,7 @@ export function AppRouter() {
   const path = usePathname().replace(/\/+$/, '') || routes.home
   const route = routeTable.get(path)
 
-  if (!route) return <PageSection title="Page not found"><RouteLink to={routes.events}>Browse events</RouteLink></PageSection>
-
-  if (route.access !== 'public') {
+  if (route && route.access !== 'public') {
     if (status === 'loading') return <Feedback kind="loading" message="Checking your session…" />
     if (status === 'unauthenticated') return <LoginRedirect from={path} />
     if (route.access === 'admin' && !canManageEvents(user?.role ?? null)) {
@@ -35,9 +34,10 @@ export function AppRouter() {
     }
   }
 
+  const Page = route?.Page ?? NotFoundPage
   return (
-    <Suspense key={path} fallback={<Feedback kind="loading" message="Loading page…" />}>
-      <route.Page />
+    <Suspense key={path} fallback={<Feedback kind="loading" message="Loading page…" loadingVariant="page" />}>
+      <Page />
     </Suspense>
   )
 }

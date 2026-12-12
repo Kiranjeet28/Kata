@@ -31,7 +31,7 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
     <PageSection title={searchMode ? 'Search events' : 'Upcoming events'}>
       {searchMode && <EventSearchForm onSearch={setQuery} />}
       <div aria-busy={busy || undefined} className="grid gap-4">
-        {busy && <Feedback kind="loading" message="Loading events…" />}
+        {busy && <Feedback kind="loading" message="Loading events…" loadingVariant="card" />}
         {error && <Feedback kind="error" message={error.message} action={<Button variant="outline" onClick={refresh}>Try again</Button>} />}
         {status === 'ready' && !data.events.length && (
           <Feedback
