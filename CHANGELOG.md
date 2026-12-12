@@ -4,6 +4,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-12: Added safe event-code uniqueness conflict responses and transactional cancellation checks for ownership, event start, and repeat requests.
 - 2026-12-12: Added generated unique event codes, supported event-category validation, and available-seat input/output in the event API and database schema.
 - 2026-12-12: Refactored ticket booking to validate quantities server-side, derive prices from event records, support retry idempotency, and restore state safely through PostgreSQL transactions.
 - 2026-12-12: Replaced pre-check-only seat allocation with atomic conditional SQL decrements to prevent concurrent overselling.

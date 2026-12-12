@@ -24,6 +24,28 @@ const bookingHoldSchema = z.object({
   status: z.literal('held'),
 });
 
+const cancellationErrors: Record<
+  string,
+  { statusCode: number; message: string }
+> = {
+  P1001: { statusCode: 404, message: 'Booking not found' },
+  P1002: { statusCode: 403, message: 'Cannot cancel another user booking' },
+  P1003: {
+    statusCode: 400,
+    message: 'Cannot cancel a booking after the event has started',
+  },
+  P1004: {
+    statusCode: 409,
+    message: 'Booking has already been cancelled or is not confirmed',
+  },
+  P1005: { statusCode: 404, message: 'Event not found' },
+  P1006: {
+    statusCode: 409,
+    message: 'Booking changed during cancellation; please retry',
+  },
+  P1007: { statusCode: 401, message: 'Authentication required' },
+};
+
 const createBookingClient = (accessToken: string) =>
   createClient(
     env.SUPABASE_URL,
@@ -167,11 +189,12 @@ export const cancelBooking = async (
   });
 
   if (error) {
-    if (
-      error.message?.includes('booking') ||
-      error.message?.includes('cancelled')
-    ) {
-      throw new HttpError(400, error.message);
+    const cancellationError = cancellationErrors[error.code];
+    if (cancellationError) {
+      throw new HttpError(
+        cancellationError.statusCode,
+        cancellationError.message,
+      );
     }
     throw error;
   }

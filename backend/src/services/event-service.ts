@@ -28,6 +28,20 @@ const eventSchema = z.object({
   availableSeats: available_seats,
 }));
 
+const handleEventWriteError = (error: {
+  code: string;
+  message: string;
+}): never => {
+  if (
+    error.code === '23505' &&
+    error.message.includes('events_event_code_unique_idx')
+  ) {
+    throw new HttpError(409, 'Event code already exists');
+  }
+
+  throw error;
+};
+
 const createEventsClient = (accessToken?: string) =>
   createClient(
     env.SUPABASE_URL,
@@ -122,7 +136,7 @@ export const createEvent = async (
     .single();
 
   if (error) {
-    throw error;
+    handleEventWriteError(error);
   }
 
   return eventSchema.parse(data);
@@ -145,7 +159,7 @@ export const updateEvent = async (
     .maybeSingle();
 
   if (error) {
-    throw error;
+    handleEventWriteError(error);
   }
   if (!data) {
     throw new HttpError(404, 'Event not found');

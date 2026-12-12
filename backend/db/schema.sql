@@ -451,11 +451,39 @@ set search_path = public
 as $$
 declare
   v_user_id uuid;
+  v_event_id uuid;
+  v_event public.events%rowtype;
   v_booking public.bookings%rowtype;
 begin
   v_user_id := auth.uid();
   if v_user_id is null then
-    raise exception 'Authentication required';
+    raise exception using
+      errcode = 'P1007',
+      message = 'Authentication required';
+  end if;
+
+  -- Read without locking to preserve the event-before-booking lock order.
+  select event_id
+  into v_event_id
+  from public.bookings
+  where id = p_booking_id;
+
+  if not found then
+    raise exception using
+      errcode = 'P1001',
+      message = 'Booking not found';
+  end if;
+
+  select *
+  into v_event
+  from public.events
+  where id = v_event_id
+  for update;
+
+  if not found then
+    raise exception using
+      errcode = 'P1005',
+      message = 'Event not found';
   end if;
 
   select *
@@ -465,23 +493,54 @@ begin
   for update;
 
   if not found then
-    raise exception 'Booking not found';
+    raise exception using
+      errcode = 'P1001',
+      message = 'Booking not found';
+  end if;
+  if v_booking.event_id <> v_event_id then
+    raise exception using
+      errcode = 'P1006',
+      message = 'Booking event changed; retry cancellation';
   end if;
   if v_booking.user_id <> v_user_id then
-    raise exception 'Cannot cancel another user booking';
+    raise exception using
+      errcode = 'P1002',
+      message = 'Cannot cancel another user booking';
   end if;
-  if v_booking.status = 'cancelled' then
-    return to_jsonb(v_booking);
+  if v_booking.status <> 'confirmed' then
+    raise exception using
+      errcode = 'P1004',
+      message = 'Booking is not confirmed';
   end if;
-
-  update public.events
-  set available_seats = available_seats + v_booking.quantity
-  where id = v_booking.event_id;
+  if v_event.date <= clock_timestamp() then
+    raise exception using
+      errcode = 'P1003',
+      message = 'Event has already started';
+  end if;
 
   update public.bookings
   set status = 'cancelled'
   where id = v_booking.id
+    and user_id = v_user_id
+    and status = 'confirmed'
   returning * into v_booking;
+
+  if not found then
+    raise exception using
+      errcode = 'P1004',
+      message = 'Booking is not confirmed';
+  end if;
+
+  update public.events
+  set available_seats = available_seats + v_booking.quantity
+  where id = v_event.id
+  returning id into v_event_id;
+
+  if not found then
+    raise exception using
+      errcode = 'P1005',
+      message = 'Event not found';
+  end if;
 
   return to_jsonb(v_booking);
 end;

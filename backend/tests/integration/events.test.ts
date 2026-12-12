@@ -8,6 +8,7 @@ jest.mock('@supabase/supabase-js', () => {
     getUser: jest.fn(),
   };
   const eventQueries: Array<Record<string, jest.Mock>> = [];
+  let eventInsertError: { code: string; message: string } | null = null;
   const buildQuery = () => {
     const record = {
       id: 'event-1',
@@ -32,7 +33,10 @@ jest.mock('@supabase/supabase-js', () => {
     query.insert = jest.fn(() => query);
     query.update = jest.fn(() => query);
     query.delete = jest.fn(() => query);
-    query.single = jest.fn(async () => ({ data: record, error: null }));
+    query.single = jest.fn(async () => ({
+      data: eventInsertError ? null : record,
+      error: eventInsertError,
+    }));
     query.maybeSingle = jest.fn(async () => ({ data: record, error: null }));
     eventQueries.push(query);
     return query;
@@ -45,7 +49,13 @@ jest.mock('@supabase/supabase-js', () => {
       from,
     })),
     __authMock: auth,
-    __eventDbMock: { from, queries: eventQueries },
+    __eventDbMock: {
+      from,
+      queries: eventQueries,
+      setInsertError: (error: { code: string; message: string } | null) => {
+        eventInsertError = error;
+      },
+    },
   };
 });
 
@@ -60,7 +70,11 @@ const authMock = (jest.requireMock('@supabase/supabase-js') as {
 }).__authMock;
 type EventQueryMock = Record<string, jest.Mock>;
 const eventDbMock = (jest.requireMock('@supabase/supabase-js') as {
-  __eventDbMock: { from: jest.Mock; queries: EventQueryMock[] };
+  __eventDbMock: {
+    from: jest.Mock;
+    queries: EventQueryMock[];
+    setInsertError: (error: { code: string; message: string } | null) => void;
+  };
 }).__eventDbMock;
 
 const testUser = {
@@ -89,6 +103,7 @@ describe('events API', () => {
     authMock.getUser.mockReset();
     eventDbMock.from.mockClear();
     eventDbMock.queries.length = 0;
+    eventDbMock.setInsertError(null);
   });
 
   it('allows only Admin users to add an event', async () => {
@@ -122,6 +137,22 @@ describe('events API', () => {
       price: event.price,
       available_seats: event.availableSeats,
     });
+  });
+
+  it('returns a safe conflict response for a generated event-code collision', async () => {
+    authMock.getUser.mockResolvedValue(authResult('ADMIN'));
+    eventDbMock.setInsertError({
+      code: '23505',
+      message: 'duplicate key violates events_event_code_unique_idx',
+    });
+
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send(event);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ error: 'Event code already exists' });
   });
 
   it('returns all upcoming events', async () => {

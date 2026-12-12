@@ -9,6 +9,10 @@ jest.mock('@supabase/supabase-js', () => {
   };
 
   let availableSeats = 10;
+  let authenticatedUserId = 'user-1';
+  let eventStarted = false;
+  let bookingInsertFails = false;
+  let cancellationFails = false;
   const bookings: Array<Record<string, unknown>> = [];
   const ticketHolds: Array<Record<string, unknown>> = [];
 
@@ -52,13 +56,45 @@ jest.mock('@supabase/supabase-js', () => {
       const bookingId = String(parameters.p_booking_id);
       const booking = bookings.find((item) => item.id === bookingId);
       if (!booking) {
-        return { data: null, error: { message: 'Booking not found' } };
+        return {
+          data: null,
+          error: { code: 'P1001', message: 'Booking not found' },
+        };
       }
-      if (booking.status === 'cancelled') {
-        return { data: booking, error: null };
+      if (booking.user_id !== authenticatedUserId) {
+        return {
+          data: null,
+          error: {
+            code: 'P1002',
+            message: 'Cannot cancel another user booking',
+          },
+        };
       }
+      if (booking.status !== 'confirmed') {
+        return {
+          data: null,
+          error: { code: 'P1004', message: 'Booking is not confirmed' },
+        };
+      }
+      if (eventStarted) {
+        return {
+          data: null,
+          error: { code: 'P1003', message: 'Event has already started' },
+        };
+      }
+
+      const previousStatus = booking.status;
+      const previousAvailableSeats = availableSeats;
       booking.status = 'cancelled';
       availableSeats += Number(booking.quantity);
+      if (cancellationFails) {
+        booking.status = previousStatus;
+        availableSeats = previousAvailableSeats;
+        return {
+          data: null,
+          error: { code: 'XX000', message: 'Cancellation transaction failed' },
+        };
+      }
       return { data: booking, error: null };
     }
 
@@ -190,8 +226,16 @@ jest.mock('@supabase/supabase-js', () => {
       status: 'confirmed',
       idempotency_key: idempotencyKey,
     };
-    bookings.push(booking);
+    const previousAvailableSeats = availableSeats;
     availableSeats -= quantity;
+    if (bookingInsertFails) {
+      availableSeats = previousAvailableSeats;
+      return {
+        data: null,
+        error: { message: 'Booking insertion failed' },
+      };
+    }
+    bookings.push(booking);
     return { data: booking, error: null };
   });
 
@@ -270,8 +314,24 @@ jest.mock('@supabase/supabase-js', () => {
       bookings,
       ticketHolds,
       getAvailableSeats: () => availableSeats,
+      setAuthenticatedUserId: (userId: string) => {
+        authenticatedUserId = userId;
+      },
+      setEventStarted: (started: boolean) => {
+        eventStarted = started;
+      },
+      setBookingInsertFails: (fails: boolean) => {
+        bookingInsertFails = fails;
+      },
+      setCancellationFails: (fails: boolean) => {
+        cancellationFails = fails;
+      },
       reset: (seats = 10) => {
         availableSeats = seats;
+        authenticatedUserId = 'user-1';
+        eventStarted = false;
+        bookingInsertFails = false;
+        cancellationFails = false;
         bookings.length = 0;
         ticketHolds.length = 0;
       },
@@ -293,6 +353,10 @@ const bookingDbMock = (jest.requireMock('@supabase/supabase-js') as {
     bookings: Array<Record<string, unknown>>;
     ticketHolds: Array<Record<string, unknown>>;
     getAvailableSeats: () => number;
+    setAuthenticatedUserId: (userId: string) => void;
+    setEventStarted: (started: boolean) => void;
+    setBookingInsertFails: (fails: boolean) => void;
+    setCancellationFails: (fails: boolean) => void;
     reset: (seats?: number) => void;
   };
 }).__bookingDbMock;
@@ -466,10 +530,7 @@ describe('ticket booking API', () => {
 
   it('does not change available seats when the atomic booking transaction fails', async () => {
     bookingDbMock.reset(10);
-    bookingDbMock.rpc.mockResolvedValueOnce({
-      data: null,
-      error: { message: 'Database transaction failed' },
-    });
+    bookingDbMock.setBookingInsertFails(true);
 
     const response = await request(app)
       .post('/api/bookings')
@@ -478,6 +539,7 @@ describe('ticket booking API', () => {
 
     expect(response.status).toBe(500);
     expect(bookingDbMock.getAvailableSeats()).toBe(10);
+    expect(bookingDbMock.bookings).toHaveLength(0);
   });
 
   it('does not oversell when multiple booking requests arrive together', async () => {
@@ -594,6 +656,101 @@ describe('ticket booking API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.booking.status).toBe('cancelled');
+    expect(bookingDbMock.getAvailableSeats()).toBe(10);
+  });
+
+  it('rejects cancellation after the event starts without restoring seats', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+    bookingDbMock.setEventStarted(true);
+
+    const response = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: 'Cannot cancel a booking after the event has started',
+    });
+    expect(bookingDbMock.bookings[0].status).toBe('confirmed');
+    expect(bookingDbMock.getAvailableSeats()).toBe(8);
+  });
+
+  it('returns a conflict for a repeated cancellation and restores seats only once', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    const firstResponse = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+    const secondResponse = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(firstResponse.status).toBe(200);
+    expect(secondResponse.status).toBe(409);
+    expect(secondResponse.body).toEqual({
+      error: 'Booking has already been cancelled or is not confirmed',
+    });
+    expect(bookingDbMock.bookings[0].status).toBe('cancelled');
+    expect(bookingDbMock.getAvailableSeats()).toBe(10);
+  });
+
+  it('rejects cancellation by a user who does not own the booking', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+    bookingDbMock.setAuthenticatedUserId('another-user');
+
+    const response = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(403);
+    expect(bookingDbMock.bookings[0].status).toBe('confirmed');
+    expect(bookingDbMock.getAvailableSeats()).toBe(8);
+  });
+
+  it('does not partially cancel a booking when the cancellation transaction fails', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+    bookingDbMock.setCancellationFails(true);
+
+    const response = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({ error: 'Internal server error' });
+    expect(bookingDbMock.bookings[0].status).toBe('confirmed');
+    expect(bookingDbMock.getAvailableSeats()).toBe(8);
+  });
+
+  it('restores seats only once when cancellation requests arrive concurrently', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    const responses = await Promise.all([
+      request(app)
+        .post('/api/bookings/booking-1/cancel')
+        .set('Authorization', 'Bearer user-access-token'),
+      request(app)
+        .post('/api/bookings/booking-1/cancel')
+        .set('Authorization', 'Bearer user-access-token'),
+    ]);
+
+    expect(responses.filter((response) => response.status === 200)).toHaveLength(1);
+    expect(responses.filter((response) => response.status === 409)).toHaveLength(1);
+    expect(bookingDbMock.bookings[0].status).toBe('cancelled');
     expect(bookingDbMock.getAvailableSeats()).toBe(10);
   });
 
