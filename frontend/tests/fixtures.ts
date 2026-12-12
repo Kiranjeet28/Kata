@@ -24,11 +24,13 @@ export function tokenFor(user: User) {
 export function makeEvent(overrides: Partial<Event> = {}): Event {
   return {
     id: 'event-1',
+    eventCode: 'KATA-1',
     name: 'Late Night Jazz',
     venue: 'Riverside Hall',
-    category: 'Arts',
+    category: 'concert',
     date: '2099-07-14T19:00:00.000Z',
     price: 45,
+    availableSeats: 20,
     ...overrides,
   }
 }

@@ -4,6 +4,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-13: Aligned the frontend API client and event forms with the backend contract, protected bearer headers, normalized API errors, and added tested admin and ticket-hold services.
 - 2026-12-13: Added reusable application layout, navigation, form controls, feedback, and confirmation dialogs, with keyboard focus handling and recovery for missing pages and render errors.
 - 2026-12-13: Added the frontend testing foundation with shared MSW fixtures, Testing Library setup, coverage thresholds, and Playwright journey and accessibility checks.
 - 2026-12-13: Added a shared frontend design system, accessible booking dialogs and tables, mobile navigation, and lazy pages for the admin dashboard, event management, event creation, and booking oversight.

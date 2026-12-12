@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { getCurrentUser, login as requestLogin, register } from '../services/auth'
+import { getCurrentUser, login as requestLogin, logout as clearSession, register } from '../services/auth'
 import { expiresAt, readToken, subscribeToSession, writeToken } from '../services/session'
 import type { ApiError, AuthStatus, LoginInput, User } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
@@ -70,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    writeToken(null)
+    clearSession()
     setSession(null)
   }
 

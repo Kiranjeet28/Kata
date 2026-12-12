@@ -1,16 +1,9 @@
 import { http, HttpResponse } from 'msw'
-import type { Booking, CreateBookingInput, CreateEventInput, Event, LoginInput, User } from '../../src/types/api'
+import { eventCategories } from '../../src/types/api'
+import type { Booking, BookingHold, CreateBookingInput, CreateEventInput, Event, LoginInput, User } from '../../src/types/api'
 import { adminUser, makeBooking, makeEvent, makeUser, regularUser, testApiUrl, testPassword, tokenFor } from '../fixtures'
 
 type Options = { baseUrl?: string; events?: Event[]; bookings?: Booking[] }
-type Hold = {
-  id: string
-  user_id: string
-  event_id: string
-  quantity: number
-  expires_at: string
-  status: 'held'
-}
 
 function failure(status: number, error: string) {
   return HttpResponse.json({ error }, { status })
@@ -25,7 +18,12 @@ function filterEvents(events: Event[], query: URLSearchParams) {
   const max = query.has('maxPrice') ? Number(query.get('maxPrice')) : Infinity
   const sortBy = query.get('sortBy') ?? 'date'
   const order = query.get('sortOrder') === 'desc' ? -1 : 1
+  if ((category && !eventCategories.some((item) => item === category)) || min > max) {
+    return failure(400, 'Invalid event query parameters')
+  }
+  const now = Date.now()
   const matching = events.filter((event) =>
+    Date.parse(event.date) > now &&
     (!name || event.name.toLowerCase().includes(name)) &&
     (!venue || event.venue === venue) &&
     (!category || event.category === category) &&
@@ -50,11 +48,10 @@ function filterEvents(events: Event[], query: URLSearchParams) {
 
 export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], bookings = [] }: Options = {}) {
   const catalog = new Map(events.map((event) => [event.id, { ...event }]))
-  const seats = new Map(events.map((event) => [event.id, 20]))
   const myBookings = new Map(bookings.map((booking) => [booking.id, { ...booking }]))
   const users = [regularUser, adminUser]
   const registered = new Set(users.map((user) => user.email))
-  const holds = new Map<string, Hold>()
+  const holds = new Map<string, BookingHold>()
   const retries = new Map<string, Booking>()
   let sequence = 0
 
@@ -69,12 +66,15 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
   }
 
   function reserve(input: CreateBookingInput) {
+    const now = Date.now()
     const event = catalog.get(input.eventId)
-    const available = seats.get(input.eventId) ?? 0
     if (!Number.isSafeInteger(input.quantity) || input.quantity < 1) return failure(400, 'Invalid quantity')
-    if (!event || Date.parse(event.date) <= Date.now()) return failure(400, 'Event is unavailable')
-    if (input.quantity > available) return failure(400, 'Insufficient seats')
-    seats.set(input.eventId, available - input.quantity)
+    if (!event || Date.parse(event.date) <= now) return failure(400, 'Event is unavailable')
+    let reserved = 0
+    for (const hold of holds.values()) {
+      if (hold.event_id === event.id && Date.parse(hold.expires_at) > now) reserved += hold.quantity
+    }
+    if (input.quantity > event.availableSeats - reserved) return failure(400, 'Insufficient seats')
     return event
   }
 
@@ -86,6 +86,7 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       quantity,
       total_price: event.price * quantity,
     })
+    catalog.set(event.id, { ...event, availableSeats: event.availableSeats - quantity })
     myBookings.set(booking.id, booking)
     return booking
   }
@@ -105,18 +106,13 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
     const hold = holds.get(id)
     if (!hold || hold.user_id !== user.id) return undefined
     if (Date.parse(hold.expires_at) > Date.now()) return hold
-    releaseHold(hold)
-  }
-
-  function releaseHold(hold: Hold) {
     holds.delete(hold.id)
-    seats.set(hold.event_id, (seats.get(hold.event_id) ?? 0) + hold.quantity)
   }
 
   return [
     http.post<never, LoginInput>(baseUrl + '/auth/register', async ({ request }) => {
       const input = await request.json()
-      if (!input.email || typeof input.password !== 'string' || input.password.length < 8 || 'role' in input) {
+      if (!input.email || typeof input.password !== 'string' || input.password.length < 8) {
         return failure(400, 'Invalid registration')
       }
       if (registered.has(input.email)) return failure(400, 'Email already registered')
@@ -141,13 +137,14 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
     http.post<never, CreateEventInput>(baseUrl + '/events', async ({ request }) => {
       const denied = adminError(request)
       if (denied) return denied
-      const { name, venue, category, date, price } = await request.json()
-      if (!name || !venue || !category || !Number.isFinite(Date.parse(date)) || !Number.isFinite(price) || price < 0) {
+      const { name, venue, category, date, price, availableSeats } = await request.json()
+      if (!name?.trim() || !venue?.trim() || !eventCategories.includes(category) || !Number.isFinite(Date.parse(date)) ||
+          !Number.isFinite(price) || price < 0 || !Number.isSafeInteger(availableSeats) || availableSeats < 0) {
         return failure(400, 'Invalid event')
       }
-      const event = makeEvent({ id: 'mock-event-' + ++sequence, name, venue, category, date, price })
+      const id = ++sequence
+      const event = makeEvent({ id: 'mock-event-' + id, eventCode: 'MOCK-' + id, name, venue, category, date, price, availableSeats })
       catalog.set(event.id, event)
-      seats.set(event.id, 20)
       return HttpResponse.json({ event }, { status: 201 })
     }),
     http.put<{ id: string }, Partial<CreateEventInput>>(baseUrl + '/events/:id', async ({ request, params }) => {
@@ -163,24 +160,24 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       const denied = adminError(request)
       if (denied) return denied
       if (!catalog.delete(params.id)) return failure(404, 'Event not found')
-      seats.delete(params.id)
       return new HttpResponse(null, { status: 204 })
     }),
     http.post<{ id: string }, { seats: number }>(baseUrl + '/events/:id/add-seats', async ({ request, params }) => {
       const denied = adminError(request)
       if (denied) return denied
-      const available = seats.get(params.id)
-      if (available === undefined) return failure(404, 'Event not found')
+      const existing = catalog.get(params.id)
+      if (!existing) return failure(404, 'Event not found')
       const body = await request.json()
       if (!Number.isSafeInteger(body.seats) || body.seats < 1) return failure(400, 'Invalid seat quantity')
-      seats.set(params.id, available + body.seats)
-      return new HttpResponse(null, { status: 200 })
+      const event = { ...existing, availableSeats: existing.availableSeats + body.seats }
+      catalog.set(event.id, event)
+      return HttpResponse.json({ event })
     }),
     http.post<{ id: string }, { tickets: number }>(baseUrl + '/events/:id/book', async ({ request, params }) => {
       const user = currentUser(request)
       if (!user) return failure(401, 'Authentication required')
       const { tickets } = await request.json()
-      return book(user, { eventId: params.id, quantity: tickets })
+      return book(user, { eventId: params.id, quantity: tickets }, request.headers.get('Idempotency-Key'))
     }),
     http.post<never, CreateBookingInput>(baseUrl + '/bookings', async ({ request }) => {
       const user = currentUser(request)
@@ -195,11 +192,15 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       const user = currentUser(request)
       if (!user) return failure(401, 'Authentication required')
       const original = myBookings.get(params.id)
-      if (!original || original.user_id !== user.id) return failure(404, 'Booking not found')
-      if (original.status === 'cancelled') return failure(400, 'Booking already cancelled')
+      if (!original) return failure(404, 'Booking not found')
+      if (original.user_id !== user.id) return failure(403, 'Cannot cancel another user booking')
+      if (original.status === 'cancelled') return failure(409, 'Booking already cancelled')
+      const event = catalog.get(original.event_id)
+      if (!event) return failure(404, 'Event not found')
+      if (Date.parse(event.date) <= Date.now()) return failure(400, 'Cannot cancel a booking after the event has started')
       const booking = makeBooking({ ...original, status: 'cancelled' })
       myBookings.set(booking.id, booking)
-      seats.set(booking.event_id, (seats.get(booking.event_id) ?? 0) + booking.quantity)
+      catalog.set(event.id, { ...event, availableSeats: event.availableSeats + booking.quantity })
       return HttpResponse.json({ booking })
     }),
     http.post<never, CreateBookingInput>(baseUrl + '/bookings/holds', async ({ request }) => {
@@ -208,7 +209,7 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       const input = await request.json()
       const event = reserve(input)
       if (event instanceof Response) return event
-      const hold: Hold = {
+      const hold: BookingHold = {
         id: 'mock-hold-' + ++sequence,
         user_id: user.id,
         event_id: event.id,
@@ -225,6 +226,7 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       const hold = activeHold(params.id, user)
       const event = hold && catalog.get(hold.event_id)
       if (!hold || !event) return failure(400, 'Hold is inactive')
+      if (Date.parse(event.date) <= Date.now() || event.availableSeats < hold.quantity) return failure(400, 'Event is unavailable')
       holds.delete(hold.id)
       return HttpResponse.json({ booking: recordBooking(user, event, hold.quantity) }, { status: 201 })
     }),
@@ -233,7 +235,7 @@ export function makeApiHandlers({ baseUrl = testApiUrl, events = [makeEvent()], 
       if (!user) return failure(401, 'Authentication required')
       const hold = activeHold(params.id, user)
       if (!hold) return failure(400, 'Hold is inactive')
-      releaseHold(hold)
+      holds.delete(hold.id)
       return new HttpResponse(null, { status: 204 })
     }),
   ]

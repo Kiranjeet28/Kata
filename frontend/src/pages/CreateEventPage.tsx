@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { PageSection } from '../components/PageSection'
-import { Button, ErrorMessage, Form, Input } from '../components/ui'
-import { routes } from '../config/app'
+import { Button, ErrorMessage, Form, Input, Select } from '../components/ui'
+import { eventCategoryOptions, routes } from '../config/app'
 import { useEventBookings } from '../context/eventBookingState'
 import { navigate } from '../routes/navigation'
 import { RouteLink } from '../routes/RouteLink'
+import { eventCategories } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 
 export default function CreateEventPage() {
@@ -17,20 +18,25 @@ export default function CreateEventPage() {
     event.preventDefault()
     if (pending) return
     const form = new FormData(event.currentTarget)
-    const name = String(form.get('name')).trim()
-    const venue = String(form.get('venue')).trim()
-    const category = String(form.get('category')).trim()
+    const name = String(form.get('name') ?? '').trim()
+    const venue = String(form.get('venue') ?? '').trim()
+    const category = eventCategories.find((value) => value === form.get('category'))
     const date = new Date(String(form.get('date')))
-    const price = Number(form.get('price'))
-    if (!name || !venue || !category || !Number.isFinite(date.getTime()) || !Number.isFinite(price) || price < 0) {
-      setError('Enter an event name, venue, category, date, and valid price.')
+    const priceText = String(form.get('price') ?? '')
+    const price = Number(priceText)
+    const seatCount = String(form.get('availableSeats') ?? '')
+    const availableSeats = Number(seatCount)
+    if (!name || !venue || !category || !Number.isFinite(date.getTime()) ||
+        priceText === '' || !Number.isFinite(price) || price < 0 ||
+        seatCount === '' || !Number.isSafeInteger(availableSeats) || availableSeats < 0) {
+      setError('Enter the event details, a valid price, and a whole number of available seats.')
       return
     }
 
     setPending(true)
     setError('')
     try {
-      await createEvent({ name, venue, category, date: date.toISOString(), price })
+      await createEvent({ name, venue, category, date: date.toISOString(), price, availableSeats })
       navigate(routes.adminEvents, true)
     } catch (failure) {
       setError(normalizeApiError(failure).message)
@@ -45,9 +51,10 @@ export default function CreateEventPage() {
         <Form pending={pending} onSubmit={submit}>
           <Input label="Event name" name="name" required />
           <Input label="Venue" name="venue" required />
-          <Input label="Category" name="category" required />
+          <Select label="Category" name="category" options={eventCategoryOptions} placeholder="Choose a category" required />
           <Input label="Date and time" name="date" type="datetime-local" required />
           <Input label="Price" name="price" type="number" min={0} step="any" required />
+          <Input label="Available seats" name="availableSeats" type="number" min={0} step={1} required />
           {error && <ErrorMessage error={error} variant="inline" />}
           <Button type="submit" loading={pending}>Create event</Button>
         </Form>

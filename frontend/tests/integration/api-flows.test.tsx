@@ -47,8 +47,8 @@ describe('frontend with the MSW API', () => {
     const list = vi.fn(() => HttpResponse.json({ events: [event] }))
     server.use(http.get(testApiUrl + '/events', list))
 
-    const first = listEvents({ category: 'Arts', name: 'Jazz' }, true)
-    const second = listEvents({ name: 'Jazz', category: 'Arts' })
+    const first = listEvents({ category: 'concert', name: 'Jazz' }, true)
+    const second = listEvents({ name: 'Jazz', category: 'concert' })
     await expect(Promise.all([first, second])).resolves.toEqual([{ events: [event] }, { events: [event] }])
     expect(list).toHaveBeenCalledOnce()
   })

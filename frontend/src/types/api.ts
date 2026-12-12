@@ -19,22 +19,27 @@ export interface LoginResponse {
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 
+export const eventCategories = ['concert', 'conference', 'sports', 'theatre'] as const
+export type EventCategory = (typeof eventCategories)[number]
+
 export interface Event {
   id: string
+  eventCode: string
   name: string
   venue: string
-  category: string
+  category: EventCategory
   date: string
   price: number
+  availableSeats: number
 }
 
-export type CreateEventInput = Omit<Event, 'id'>
+export type CreateEventInput = Omit<Event, 'id' | 'eventCode'>
 export type UpdateEventInput = Partial<CreateEventInput>
 
 export interface EventQuery {
   name?: string
   venue?: string
-  category?: string
+  category?: EventCategory
   date?: string
   minPrice?: number
   maxPrice?: number
@@ -71,7 +76,21 @@ export interface CreateBookingInput {
   quantity: number
 }
 
+export interface BookingHold {
+  id: string
+  user_id: string
+  event_id: string
+  quantity: number
+  expires_at: string
+  status: 'held'
+}
+
+export const apiErrorKinds = ['unauthorized', 'forbidden', 'server', 'http', 'network', 'timeout', 'aborted', 'invalid-response', 'unknown'] as const
+export type ApiErrorKind = (typeof apiErrorKinds)[number]
+
 export interface ApiError {
   message: string
   status: number | null
+  kind: ApiErrorKind
+  retryable: boolean
 }

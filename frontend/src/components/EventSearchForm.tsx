@@ -1,4 +1,6 @@
 import type { FormEvent } from 'react'
+import { eventCategoryOptions } from '../config/app'
+import { eventCategories } from '../types/api'
 import type { EventQuery } from '../types/api'
 import { Button, Form, Input, Select } from './ui'
 
@@ -16,7 +18,7 @@ export function EventSearchForm({ onSearch }: { onSearch(query: EventQuery): voi
     onSearch({
       name: String(form.get('name')).trim() || undefined,
       venue: String(form.get('venue')).trim() || undefined,
-      category: String(form.get('category')).trim() || undefined,
+      category: eventCategories.find((value) => value === form.get('category')),
       sortBy: sort === 'date' || sort === 'name' || sort === 'price' ? sort : undefined,
     })
   }
@@ -25,7 +27,7 @@ export function EventSearchForm({ onSearch }: { onSearch(query: EventQuery): voi
     <Form role="search" onSubmit={submit} className="min-w-0 items-end rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
       <Input label="Event name" type="search" name="name" />
       <Input label="Venue" type="search" name="venue" />
-      <Input label="Category" type="search" name="category" />
+      <Select label="Category" name="category" options={eventCategoryOptions} placeholder="All categories" />
       <Select label="Sort by" name="sortBy" placeholder="Default order" options={sortOptions} />
       <Button type="submit">Search events</Button>
     </Form>

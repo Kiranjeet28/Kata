@@ -1,24 +1,27 @@
 import { apiPaths } from '../config/app'
 import type { LoginInput, LoginResponse, User } from '../types/api'
-import { createResponseCache } from './cache'
-import { api } from './client'
-import { activeToken } from './session'
+import { api, authenticatedRequest } from './client'
+import { currentUserRequests } from './queryCache'
+import { expectField, expectResponse, isLogin, isUser } from './response'
+import { activeToken, writeToken } from './session'
 
-const currentUserRequests = createResponseCache<User>(0)
-
-export async function login(input: LoginInput): Promise<LoginResponse> {
-  const { data } = await api.post<LoginResponse>(apiPaths.login, input)
-  return data
+export async function login({ email, password }: LoginInput): Promise<LoginResponse> {
+  const { data } = await api.post<unknown>(apiPaths.login, { email, password })
+  return expectResponse(data, isLogin, 'authentication')
 }
 
-export async function register(input: LoginInput): Promise<User> {
-  const { data } = await api.post<{ user: User }>(apiPaths.register, input)
-  return data.user
+export async function register({ email, password }: LoginInput): Promise<User> {
+  const { data } = await api.post<unknown>(apiPaths.register, { email, password })
+  return expectField(data, 'user', isUser, 'authentication')
 }
 
 export function getCurrentUser(): Promise<User> {
   return currentUserRequests.read(activeToken() ?? '', async () => {
-    const { data } = await api.get<{ user: User }>(apiPaths.currentUser)
-    return data.user
+    const { data } = await api.get<unknown>(apiPaths.currentUser, authenticatedRequest)
+    return expectField(data, 'user', isUser, 'authentication')
   })
+}
+
+export function logout(): void {
+  writeToken(null)
 }

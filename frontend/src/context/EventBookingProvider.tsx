@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
 import * as bookingsApi from '../services/bookings'
+import * as adminApi from '../services/admin'
 import * as eventsApi from '../services/events'
 import type { Booking, CreateBookingInput, CreateEventInput, EventList, EventQuery, UpdateEventInput } from '../types/api'
 import { EventBookingContext } from './eventBookingState'
@@ -19,13 +20,13 @@ export function EventBookingProvider({ children }: { children: ReactNode }) {
   const loadBookings = useCallback(() => loadBookingList(bookingsApi.listBookings), [loadBookingList])
 
   async function createEvent(input: CreateEventInput) {
-    const event = await eventsApi.createEvent(input)
+    const event = await adminApi.createEvent(input)
     updateCatalog((list) => ({ ...list, events: [...list.events.filter((item) => item.id !== event.id), event] }))
     return event
   }
 
   async function updateEvent(id: string, change: UpdateEventInput) {
-    const event = await eventsApi.updateEvent(id, change)
+    const event = await adminApi.updateEvent(id, change)
     const apply = (list: EventList) => ({
       ...list,
       events: list.events.map((item) => item.id === id ? event : item),

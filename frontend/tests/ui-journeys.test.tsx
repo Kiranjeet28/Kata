@@ -22,7 +22,9 @@ const event = {
   id: 'event-id',
   name: 'Late Night Jazz',
   venue: 'Riverside Hall',
-  category: 'Music',
+  category: 'concert' as const,
+  eventCode: 'KATA-1',
+  availableSeats: 20,
   date: '2099-07-14T19:00:00.000Z',
   price: 45,
 }
@@ -279,10 +281,10 @@ describe('administrator navigation and authorization', () => {
 
   it('opens event management from the dashboard and creates an event with the documented payload', async () => {
     const fallback = fixtures(administrator)
-    const input = { name: 'Evening Quartet', venue: 'Main Hall', category: 'Music', date: '2099-08-01T12:00:00.000Z', price: 60 }
+    const input = { name: 'Evening Quartet', venue: 'Main Hall', category: 'concert', date: '2099-08-01T12:00:00.000Z', price: 60, availableSeats: 25 }
     const draftDate = new Date(input.date)
     const localDate = new Date(draftDate.getTime() - draftDate.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
-    const created = { ...input, id: 'new-event-id' }
+    const created = { ...input, id: 'new-event-id', eventCode: 'KATA-NEW' }
     let events = [event]
     await openPage('/admin', administrator, (request) => {
       if (request.method === 'post' && request.url === '/events') {
@@ -308,6 +310,7 @@ describe('administrator navigation and authorization', () => {
     fireEvent.change(screen.getByLabelText(/^category$/i), { target: { value: input.category } })
     fireEvent.change(screen.getByLabelText(/date and time/i), { target: { value: localDate } })
     fireEvent.change(screen.getByLabelText(/^price$/i), { target: { value: String(input.price) } })
+    fireEvent.change(screen.getByLabelText(/available seats/i), { target: { value: String(input.availableSeats) } })
     fireEvent.click(screen.getByRole('button', { name: /^create event$/i }))
 
     expect(await screen.findByRole('row', { name: /evening quartet/i })).toBeTruthy()

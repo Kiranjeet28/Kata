@@ -38,7 +38,9 @@ const event = {
   id: 'event-id',
   name: 'Summer Jazz Festival',
   venue: 'Riverside Hall',
-  category: 'Music',
+  category: 'concert' as const,
+  eventCode: 'KATA-1',
+  availableSeats: 20,
   date: '2099-07-14T19:00:00.000Z',
   price: 45,
 }
