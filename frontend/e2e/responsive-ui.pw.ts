@@ -1,48 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-
-const account = { id: 'user-id', email: 'person@example.com', role: 'USER' }
-const events = ['Late Night Jazz', 'Noon Film Club', 'Sunday Strings'].map((name, index) => ({
-  id: 'event-' + index,
-  name,
-  venue: 'Riverside Hall',
-  category: 'Arts',
-  date: '2099-07-14T19:00:00.000Z',
-  price: 45,
-}))
-const booking = {
-  id: 'booking-id',
-  event_id: events[0].id,
-  user_id: account.id,
-  quantity: 2,
-  total_price: 90,
-  booking_date: '2026-12-13T07:00:00.000Z',
-  status: 'confirmed',
-}
-
-async function mockApi(page: Page, authenticated = false) {
-  if (authenticated) {
-    const parts = [{ alg: 'HS256' }, {
-      sub: account.id, role: account.role, exp: Math.floor(Date.now() / 1000) + 3600,
-    }]
-    const token = parts.map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.') + '.fixture'
-    await page.addInitScript((accessToken) => localStorage.setItem('accessToken', accessToken), token)
-  }
-  await page.route('**/api/**', async (route) => {
-    const request = route.request()
-    const path = new URL(request.url()).pathname
-    const key = request.method() + ' ' + path
-    const responses: Record<string, object | undefined> = {
-      'GET /api/events': { events },
-      'GET /api/auth/user': authenticated ? { user: account } : undefined,
-      'GET /api/bookings/me': authenticated ? { bookings: [booking] } : undefined,
-    }
-    const json = responses[key]
-    await route.fulfill(json
-      ? { json }
-      : { status: 404, json: { error: 'Endpoint not defined in the browser fixture' } })
-  })
-}
+import { makeBooking, regularUser } from '../tests/fixtures'
+import { browserEvents, mockApi } from './fixtures/api'
 
 async function dimensions(page: Page) {
   return page.evaluate(() => ({
@@ -63,7 +22,7 @@ for (const { device, width, columns } of [
 
     const region = page.getByRole('region', { name: /upcoming events/i })
     const cards = region.getByRole('article')
-    await expect(cards).toHaveCount(events.length)
+    await expect(cards).toHaveCount(browserEvents.length)
     const leftEdges = await cards.evaluateAll((elements) =>
       elements.map((element) => Math.round(element.getBoundingClientRect().left)),
     )
@@ -97,10 +56,10 @@ test('opens mobile navigation with the keyboard and exposes its expanded state',
 })
 
 test('contains keyboard focus in the booking dialog and restores focus on Escape', async ({ page }) => {
-  await mockApi(page, true)
+  await mockApi(page, { user: regularUser })
   await page.goto('/events')
 
-  const firstEvent = page.getByRole('article').filter({ has: page.getByRole('heading', { name: events[0].name }) })
+  const firstEvent = page.getByRole('article').filter({ has: page.getByRole('heading', { name: browserEvents[0].name }) })
   const trigger = firstEvent.getByRole('button', { name: /^book tickets$/i })
   await trigger.focus()
   await page.keyboard.press('Enter')
@@ -123,7 +82,7 @@ test('contains keyboard focus in the booking dialog and restores focus on Escape
 
 test('keeps booking data and actions reachable on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await mockApi(page, true)
+  await mockApi(page, { user: regularUser, bookings: [makeBooking()] })
   await page.goto('/bookings')
 
   const table = page.getByRole('table', { name: /my bookings/i })

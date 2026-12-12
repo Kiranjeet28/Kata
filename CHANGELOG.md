@@ -4,6 +4,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-13: Added the frontend testing foundation with shared MSW fixtures, Testing Library setup, coverage thresholds, and Playwright journey and accessibility checks.
 - 2026-12-13: Added a shared frontend design system, accessible booking dialogs and tables, mobile navigation, and lazy pages for the admin dashboard, event management, event creation, and booking oversight.
 - 2026-12-13: Connected the Vite development server to the local API and handled malformed catalog responses without replacing the event screen with a render error.
 - 2026-12-13: Added public event browsing, account registration and sign-in, protected event search and bookings, and admin event pricing. The frontend shares session and booking state, caches API reads, and displays API and rendering errors.

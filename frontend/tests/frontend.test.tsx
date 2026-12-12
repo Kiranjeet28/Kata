@@ -563,6 +563,7 @@ describe('shared frontend contracts', () => {
       strict: true,
       noEmit: true,
       skipLibCheck: true,
+      types: [],
       module: ts.ModuleKind.ESNext,
       moduleResolution: ts.ModuleResolutionKind.Bundler,
     })
