@@ -4,6 +4,7 @@ The backend uses Supabase Auth, backed by PostgreSQL, for password hashing and J
 
 - `POST /api/auth/register` accepts an email and a password of at least 8 characters.
 - `POST /api/auth/login` accepts the same credentials and returns an `accessToken`.
+- If email confirmation is enabled in Supabase, users must confirm their email before password login succeeds.
 - `GET /api/auth/user` requires a valid `Authorization: Bearer <token>` header.
 - `GET /api/auth/admin` requires a valid token and the `ADMIN` role.
 

@@ -4,6 +4,9 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-12: Added safe server-side Supabase sign-in error code/status diagnostics and documented the email-confirmation login requirement.
+- 2026-12-12: Made the booking status constraint setup re-runnable by removing both legacy and current constraint names before recreation.
+- 2026-12-12: Added safe server-side Supabase sign-up error code/status diagnostics while keeping provider details out of the registration response.
 - 2026-12-12: Made the `add_event_seats` database role check reject missing or non-admin role claims.
 - 2026-12-12: Added safe event-code uniqueness conflict responses and transactional cancellation checks for ownership, event start, and repeat requests.
 - 2026-12-12: Added generated unique event codes, supported event-category validation, and available-seat input/output in the event API and database schema.
