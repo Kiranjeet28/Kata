@@ -243,7 +243,11 @@ jest.mock('@supabase/supabase-js', () => {
     const query: Record<string, jest.Mock> = {};
     let eventId = '';
 
-    query.select = jest.fn(() => query);
+    let selection = '';
+    query.select = jest.fn((fields: string) => {
+      selection = fields;
+      return query;
+    });
     query.eq = jest.fn((column: string, value: string) => {
       if (column === 'id') {
         eventId = value;
@@ -262,7 +266,11 @@ jest.mock('@supabase/supabase-js', () => {
     });
     query.order = jest.fn(async () => ({
       data: table === 'bookings'
-        ? bookings.filter((booking) => booking.user_id === filterUserId)
+        ? bookings.filter((booking) => booking.user_id === filterUserId).map((booking) =>
+          selection.includes('event:events(')
+            ? { ...booking, event: { name: futureEvent.name, date: futureEvent.date } }
+            : booking,
+        )
         : [],
       error: null,
     }));
@@ -642,6 +650,10 @@ describe('ticket booking API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.bookings).toHaveLength(1);
+    expect(response.body.bookings[0].event).toEqual({
+      name: 'Summer Jazz Festival',
+      date: '2099-07-14T19:00:00.000Z',
+    });
   });
 
   it('allows only the booking owner to cancel a booking and restores seats', async () => {

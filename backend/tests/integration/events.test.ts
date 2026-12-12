@@ -106,6 +106,35 @@ describe('events API', () => {
     eventDbMock.setInsertError(null);
   });
 
+  it('applies an inclusive UTC date range before returning search results', async () => {
+    authMock.getUser.mockResolvedValueOnce(authResult('USER'));
+    const response = await request(app)
+      .get('/api/events/search')
+      .set('Authorization', 'Bearer user-access-token')
+      .query({ startDate: '2099-07-01', endDate: '2099-07-31', name: 'Jazz' });
+
+    expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].gte).toHaveBeenCalledWith('date', '2099-07-01T00:00:00.000Z');
+    expect(eventDbMock.queries[0].lt).toHaveBeenCalledWith('date', '2099-08-01T00:00:00.000Z');
+  });
+
+  it('passes admin-supplied event codes to the database on create and update', async () => {
+    authMock.getUser.mockResolvedValue(authResult('ADMIN'));
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send({ ...event, eventCode: 'JAZZ-2099' });
+    const updated = await request(app)
+      .put('/api/events/event-1')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send({ eventCode: 'JAZZ-FINAL' });
+
+    expect(created.status).toBe(201);
+    expect(updated.status).toBe(200);
+    expect(eventDbMock.queries[0].insert).toHaveBeenCalledWith(expect.objectContaining({ event_code: 'JAZZ-2099' }));
+    expect(eventDbMock.queries[1].update).toHaveBeenCalledWith({ event_code: 'JAZZ-FINAL' });
+  });
+
   it('allows only Admin users to add an event', async () => {
     authMock.getUser
       .mockResolvedValueOnce(authResult('USER'))

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import * as bookingsApi from '../services/bookings'
 import * as adminApi from '../services/admin'
 import * as eventsApi from '../services/events'
-import type { Booking, CreateBookingInput, CreateEventInput, EventList, EventQuery, UpdateEventInput } from '../types/api'
+import type { Booking, CreateBookingInput, CreateEventInput, Event, EventList, EventQuery, UpdateEventInput } from '../types/api'
 import { EventBookingContext } from './eventBookingState'
 import { useResource } from './useResource'
 
@@ -25,15 +25,29 @@ export function EventBookingProvider({ children }: { children: ReactNode }) {
     return event
   }
 
-  async function updateEvent(id: string, change: UpdateEventInput) {
-    const event = await adminApi.updateEvent(id, change)
+  function replaceEvent(event: Event) {
     const apply = (list: EventList) => ({
       ...list,
-      events: list.events.map((item) => item.id === id ? event : item),
+      events: list.events.map((item) => item.id === event.id ? event : item),
     })
     updateCatalog(apply)
     updateSearch(apply)
     return event
+  }
+
+  async function updateEvent(id: string, change: UpdateEventInput) {
+    return replaceEvent(await adminApi.updateEvent(id, change))
+  }
+
+  async function addEventSeats(id: string, seats: number) {
+    return replaceEvent(await adminApi.addEventSeats(id, seats))
+  }
+
+  async function deleteEvent(id: string) {
+    await adminApi.deleteEvent(id)
+    const remove = (list: EventList) => ({ ...list, events: list.events.filter((item) => item.id !== id) })
+    updateCatalog(remove)
+    updateSearch(remove)
   }
 
   async function createBooking(input: CreateBookingInput, idempotencyKey?: string) {
@@ -50,7 +64,8 @@ export function EventBookingProvider({ children }: { children: ReactNode }) {
 
   return (
     <EventBookingContext.Provider value={{
-      catalog, search, bookings, loadEvents, searchEvents, createEvent, updateEvent, loadBookings, createBooking, cancelBooking,
+      catalog, search, bookings, loadEvents, searchEvents, createEvent, updateEvent, deleteEvent, addEventSeats,
+      loadBookings, createBooking, cancelBooking,
     }}>
       {children}
     </EventBookingContext.Provider>

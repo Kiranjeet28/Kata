@@ -15,6 +15,8 @@ type EventBookingState = {
   searchEvents(query: EventQuery, refresh?: boolean): Promise<void>
   createEvent(input: CreateEventInput): Promise<Event>
   updateEvent(id: string, change: UpdateEventInput): Promise<Event>
+  deleteEvent(id: string): Promise<void>
+  addEventSeats(id: string, seats: number): Promise<Event>
   loadBookings(): Promise<void>
   createBooking(input: CreateBookingInput, idempotencyKey?: string): Promise<Booking>
   cancelBooking(id: string): Promise<Booking>
