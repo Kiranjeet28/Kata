@@ -1,0 +1,16 @@
+I want to generate rquired file context from you where i want to create a app using the AI in which Agent.md file in it where it have following requirements It's completely wrong. Where it have a requirements. First requirement is that only edit the code when context window have some files in it. Second requirement, don't run any script if I ask them. For the backend folder, it should work for Node.js Express TypeScript. For the frontend, it will work for React, HTML, CSS. Always add agent.txt MD in the context
+
+I've created Agent.md with your four requirements:
+
+Edit code only when the relevant files are already in the context window.
+Never run scripts or commands unless you explicitly ask. I read "don't run any script if I ask them" as "don't run any script unless I ask". If you meant something different, tell me and I'll change it.
+Backend is Node.js, Express and TypeScript. Frontend is React, HTML and CSS.
+Always keep Agent.md in context.
+
+I also added a suggested folder layout for backend/ and frontend/, plus a few general rules, such as making small changes and asking when a request is unclear. Remove anything you don't want.
+
+Put the file in the root of your project so the AI tool picks it up. Some tools expect a specific name, such as AGENTS.md or CLAUDE.md, so check which one yours uses.
+
+Agent
+Document
+·MD
