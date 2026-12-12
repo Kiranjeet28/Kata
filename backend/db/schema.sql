@@ -4,7 +4,18 @@ create table if not exists public.events (
   venue text not null,
   category text not null,
   date timestamptz not null,
-  price numeric not null
+  price numeric not null,
+  available_seats integer not null default 0
+);
+
+create table if not exists public.bookings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  event_id uuid not null references public.events(id),
+  quantity integer not null,
+  total_price numeric not null,
+  booking_date timestamptz not null default now(),
+  status text not null
 );
 
 alter table public.events
