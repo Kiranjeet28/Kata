@@ -56,7 +56,8 @@ alter table public.events
 alter table public.bookings
   drop constraint if exists bookings_quantity_positive,
   drop constraint if exists bookings_total_price_nonnegative,
-  drop constraint if exists bookings_status_confirmed;
+  drop constraint if exists bookings_status_confirmed,
+  drop constraint if exists bookings_status_valid;
 alter table public.bookings
   add constraint bookings_quantity_positive check (quantity > 0),
   add constraint bookings_total_price_nonnegative check (total_price >= 0),
