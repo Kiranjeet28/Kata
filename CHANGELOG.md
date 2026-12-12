@@ -9,4 +9,5 @@ All notable feature changes to this project will be documented in this file.
 
 ## Added
 
+- 2026-12-12: Added Supabase-backed Admin event management and upcoming event search/filtering in the backend.
 - 2026-12-12: Added Supabase-backed user registration/login, JWT authentication, and User/Admin authorization routes in the backend.
