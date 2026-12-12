@@ -2,7 +2,14 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { env } from '../config/env';
 import { HttpError } from '../utils/http-error';
-import type { Event, EventFilters, EventInput } from '../types/event';
+import type {
+  Event,
+  EventFilters,
+  EventInput,
+  EventListResponse,
+} from '../types/event';
+
+const EVENT_COLUMNS = 'id, name, venue, category, date, price';
 
 const eventSchema = z.object({
   id: z.string(),
@@ -29,14 +36,18 @@ const createEventsClient = (accessToken?: string) =>
 
 export const getUpcomingEvents = async (
   filters: EventFilters,
-): Promise<Event[]> => {
+): Promise<EventListResponse> => {
+  const isPaginated = filters.page !== undefined || filters.limit !== undefined;
+  const page = filters.page ?? 1;
+  const limit = filters.limit ?? 20;
   let query = createEventsClient()
     .from('events')
-    .select('*')
+    .select(EVENT_COLUMNS, isPaginated ? { count: 'exact' } : {})
     .gt('date', new Date().toISOString());
 
   if (filters.name) {
-    query = query.ilike('name', `%${filters.name}%`);
+    const name = filters.name.replace(/[\\%_]/g, '\\$&');
+    query = query.ilike('name', `%${name}%`);
   }
   if (filters.venue) {
     query = query.eq('venue', filters.venue);
@@ -59,12 +70,36 @@ export const getUpcomingEvents = async (
     query = query.lte('price', filters.maxPrice);
   }
 
-  const { data, error } = await query.order('date', { ascending: true });
+  if (isPaginated) {
+    const offset = (page - 1) * limit;
+    query = query.range(offset, offset + limit - 1);
+  }
+
+  const { data, error, count } = await query.order(
+    filters.sortBy ?? 'date',
+    { ascending: filters.sortOrder !== 'desc' },
+  );
   if (error) {
     throw error;
   }
 
-  return z.array(eventSchema).parse(data);
+  const events = z.array(eventSchema).parse(data);
+  if (!isPaginated) {
+    return { events };
+  }
+  if (count === null) {
+    throw new Error('Event query did not return a result count');
+  }
+
+  return {
+    events,
+    pagination: {
+      page,
+      limit,
+      total: count,
+      totalPages: Math.ceil(count / limit),
+    },
+  };
 };
 
 export const createEvent = async (
@@ -74,7 +109,7 @@ export const createEvent = async (
   const { data, error } = await createEventsClient(accessToken)
     .from('events')
     .insert(input)
-    .select('*')
+    .select(EVENT_COLUMNS)
     .single();
 
   if (error) {
@@ -93,7 +128,7 @@ export const updateEvent = async (
     .from('events')
     .update(input)
     .eq('id', id)
-    .select('*')
+    .select(EVENT_COLUMNS)
     .maybeSingle();
 
   if (error) {

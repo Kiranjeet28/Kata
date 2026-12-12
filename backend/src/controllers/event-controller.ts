@@ -1,5 +1,4 @@
 import type { Request, RequestHandler } from 'express';
-import { z } from 'zod';
 import { HttpError } from '../utils/http-error';
 import {
   createEvent as createEventRecord,
@@ -7,23 +6,10 @@ import {
   getUpcomingEvents,
   updateEvent as updateEventRecord,
 } from '../services/event-service';
-
-const eventInputSchema = z.object({
-  name: z.string().min(1),
-  venue: z.string().min(1),
-  category: z.string().min(1),
-  date: z.string().min(1),
-  price: z.number(),
-});
-
-const eventFiltersSchema = z.object({
-  name: z.string().optional(),
-  venue: z.string().optional(),
-  category: z.string().optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  minPrice: z.coerce.number().optional(),
-  maxPrice: z.coerce.number().optional(),
-});
+import {
+  eventInputSchema,
+  eventUpdateSchema,
+} from '../validators/event-validation';
 
 const getAccessToken = (req: Request): string => {
   const token = req.header('authorization')?.match(/^Bearer\s+(\S+)$/)?.[1];
@@ -34,13 +20,13 @@ const getAccessToken = (req: Request): string => {
 };
 
 export const listEvents: RequestHandler = async (req, res) => {
-  const result = eventFiltersSchema.safeParse(req.query);
-  if (!result.success) {
-    throw new HttpError(400, 'Invalid event filters');
+  const filters = res.locals.eventFilters;
+  if (!filters) {
+    throw new HttpError(500, 'Event query validation was not applied');
   }
 
-  const events = await getUpcomingEvents(result.data);
-  res.status(200).json({ events });
+  const result = await getUpcomingEvents(filters);
+  res.status(200).json(result);
 };
 
 export const addEvent: RequestHandler = async (req, res) => {
@@ -54,7 +40,7 @@ export const addEvent: RequestHandler = async (req, res) => {
 };
 
 export const editEvent: RequestHandler<{ id: string }> = async (req, res) => {
-  const result = eventInputSchema.partial().safeParse(req.body);
+  const result = eventUpdateSchema.safeParse(req.body);
   if (!result.success) {
     throw new HttpError(400, 'Invalid event data');
   }

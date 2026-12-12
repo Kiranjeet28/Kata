@@ -1,6 +1,11 @@
 import type { ErrorRequestHandler } from 'express';
 import { HttpError } from '../utils/http-error';
 
+const isMalformedJson = (error: unknown): boolean =>
+  error instanceof SyntaxError &&
+  'status' in error &&
+  error.status === 400;
+
 export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
     next(error);
@@ -9,6 +14,11 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
 
   if (error instanceof HttpError) {
     res.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+
+  if (isMalformedJson(error)) {
+    res.status(400).json({ error: 'Invalid JSON request body' });
     return;
   }
 

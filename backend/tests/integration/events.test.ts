@@ -7,6 +7,7 @@ jest.mock('@supabase/supabase-js', () => {
     signInWithPassword: jest.fn(),
     getUser: jest.fn(),
   };
+  const eventQueries: Array<Record<string, jest.Mock>> = [];
   const buildQuery = () => {
     const record = {
       id: 'event-1',
@@ -24,21 +25,25 @@ jest.mock('@supabase/supabase-js', () => {
     query.gte = jest.fn(() => query);
     query.lt = jest.fn(() => query);
     query.lte = jest.fn(() => query);
-    query.order = jest.fn(async () => ({ data: [], error: null }));
+    query.order = jest.fn(async () => ({ data: [], error: null, count: 0 }));
+    query.range = jest.fn(() => query);
     query.insert = jest.fn(() => query);
     query.update = jest.fn(() => query);
     query.delete = jest.fn(() => query);
     query.single = jest.fn(async () => ({ data: record, error: null }));
     query.maybeSingle = jest.fn(async () => ({ data: record, error: null }));
+    eventQueries.push(query);
     return query;
   };
+  const from = jest.fn(() => buildQuery());
 
   return {
     createClient: jest.fn(() => ({
       auth,
-      from: jest.fn(() => buildQuery()),
+      from,
     })),
     __authMock: auth,
+    __eventDbMock: { from, queries: eventQueries },
   };
 });
 
@@ -51,6 +56,10 @@ type AuthMock = {
 const authMock = (jest.requireMock('@supabase/supabase-js') as {
   __authMock: AuthMock;
 }).__authMock;
+type EventQueryMock = Record<string, jest.Mock>;
+const eventDbMock = (jest.requireMock('@supabase/supabase-js') as {
+  __eventDbMock: { from: jest.Mock; queries: EventQueryMock[] };
+}).__eventDbMock;
 
 const testUser = {
   id: 'user-id',
@@ -75,6 +84,8 @@ const authResult = (role: 'ADMIN' | 'USER') => ({
 describe('events API', () => {
   beforeEach(() => {
     authMock.getUser.mockReset();
+    eventDbMock.from.mockClear();
+    eventDbMock.queries.length = 0;
   });
 
   it('allows only Admin users to add an event', async () => {
@@ -92,6 +103,7 @@ describe('events API', () => {
       .send(event);
 
     expect(userResponse.status).toBe(403);
+    expect(userResponse.body).toEqual({ error: 'Insufficient permissions' });
     expect(adminResponse.status).toBe(201);
   });
 
@@ -99,12 +111,20 @@ describe('events API', () => {
     const response = await request(app).get('/api/events');
 
     expect(response.status).toBe(200);
+    expect(response.headers['content-security-policy']).toContain(
+      "script-src 'self'",
+    );
+    expect(response.body).toEqual({ events: [] });
   });
 
   it('searches events by name', async () => {
     const response = await request(app).get('/api/events?name=Summer%20Jazz');
 
     expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].ilike).toHaveBeenCalledWith(
+      'name',
+      '%Summer Jazz%',
+    );
   });
 
   it('filters events by venue', async () => {
@@ -113,18 +133,34 @@ describe('events API', () => {
     );
 
     expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].eq).toHaveBeenCalledWith(
+      'venue',
+      'Riverside Hall',
+    );
   });
 
   it('filters events by category', async () => {
     const response = await request(app).get('/api/events?category=Music');
 
     expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].eq).toHaveBeenCalledWith(
+      'category',
+      'Music',
+    );
   });
 
   it('filters events by exact date', async () => {
     const response = await request(app).get('/api/events?date=2099-07-14');
 
     expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].gte).toHaveBeenCalledWith(
+      'date',
+      '2099-07-14T00:00:00.000Z',
+    );
+    expect(eventDbMock.queries[0].lt).toHaveBeenCalledWith(
+      'date',
+      '2099-07-15T00:00:00.000Z',
+    );
   });
 
   it('filters events by minimum and maximum price', async () => {
@@ -133,6 +169,63 @@ describe('events API', () => {
     );
 
     expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].gte).toHaveBeenCalledWith('price', 20);
+    expect(eventDbMock.queries[0].lte).toHaveBeenCalledWith('price', 60);
+  });
+
+  it('paginates and sorts when pagination is requested', async () => {
+    const response = await request(app).get(
+      '/api/events?page=2&limit=10&sortBy=price&sortOrder=desc',
+    );
+
+    expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].range).toHaveBeenCalledWith(10, 19);
+    expect(eventDbMock.queries[0].order).toHaveBeenCalledWith('price', {
+      ascending: false,
+    });
+    expect(response.body.pagination).toEqual({
+      page: 2,
+      limit: 10,
+      total: 0,
+      totalPages: 0,
+    });
+  });
+
+  it('uses the query builder for user-provided search text', async () => {
+    const search = "x'); drop table events; --";
+    const response = await request(app)
+      .get('/api/events')
+      .query({ name: search });
+
+    expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].ilike).toHaveBeenCalledWith(
+      'name',
+      `%${search}%`,
+    );
+  });
+
+  it('returns a consistent error payload for invalid list parameters', async () => {
+    const response = await request(app).get('/api/events?page=0');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid event filters' });
+  });
+
+  it('returns a consistent error payload for malformed JSON', async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Content-Type', 'application/json')
+      .send('{"name":');
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid JSON request body' });
+  });
+
+  it('returns a consistent error payload for unknown event routes', async () => {
+    const response = await request(app).get('/api/events/not-found');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Not found' });
   });
 
   it('allows only Admin users to update an event', async () => {
@@ -150,6 +243,7 @@ describe('events API', () => {
       .send(event);
 
     expect(userResponse.status).toBe(403);
+    expect(userResponse.body).toEqual({ error: 'Insufficient permissions' });
     expect(adminResponse.status).toBe(200);
   });
 
@@ -166,6 +260,7 @@ describe('events API', () => {
       .set('Authorization', 'Bearer admin-access-token');
 
     expect(userResponse.status).toBe(403);
+    expect(userResponse.body).toEqual({ error: 'Insufficient permissions' });
     expect(adminResponse.status).toBe(204);
   });
 });
