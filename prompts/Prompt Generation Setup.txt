@@ -1,0 +1,186 @@
+﻿Prompt Generation Setup
+https://gemini.google.com/app/ee40200bd52aa227
+
+
+User prompt: In this communication, you just have to write a prompt for Copilot or ChatGPT agent to make the workflow complete. I will provide you full PDF of the project. I give you just features have to implement in that session. Just write a prompt in which maintain thing I will give you. Don't add extra anything, only thing I gave you for a particular prompt.
+Response: Got it. Send over the features for the session (and let me know if you're using Copilot or ChatGPT agent), and I'll write a clean, strictly scoped prompt containing only what you give me.
+________________
+
+
+User prompt: this is the project read it and say yes
+Response: Yes.
+________________
+
+
+User prompt: 1. Implement the API to add a new event (Admin only). 2. Implement the API to get all upcoming events. 3. Implement the API to search events by name. 4. Implement the API to filter events by venue. 5. Implement the API to filter events by category. 6. Implement the API to filter events by date. 7. Implement the API to filter events by price. 8. Implement the API to update an event (Admin only). 9. Implement the API to delete an event (Admin only). only Red environment have to create for this where have to implementate the Red phase of the TDD only in this section right now
+Response: Implement ONLY the TDD RED phase (failing tests) for the following scope in the Event Ticket Booking System project. Do NOT implement production feature logic, Green phase code, or Refactor phase code, and do NOT include anything outside the items listed below.
+
+Scope for this session (TDD RED phase only):
+1. Add a new event (Admin only)
+2. Get all upcoming events
+3. Search events by name
+4. Filter events by venue
+5. Filter events by category
+6. Filter events by date
+7. Filter events by price
+8. Update an event (Admin only)
+9. Delete an event (Admin only)
+
+Instructions:
+- Set up/verify the test runner/environment and write failing test cases covering items 1 through 9 above.
+- Run the test suite to confirm the tests fail (Red phase) because the functionality is not implemented yet.
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
+
+
+User prompt: wrirte for the green phase
+Response: Implement ONLY the TDD GREEN phase (minimal production code to make the existing failing tests pass) for the following scope in the Event Ticket Booking System project. Do NOT perform Refactor phase cleanup/optimization beyond what is needed to pass the tests, and do NOT include anything outside the items listed below.
+
+Scope for this session (TDD GREEN phase only):
+1. Add a new event (Admin only)
+2. Get all upcoming events
+3. Search events by name
+4. Filter events by venue
+5. Filter events by category
+6. Filter events by date
+7. Filter events by price
+8. Update an event (Admin only)
+9. Delete an event (Admin only)
+
+Instructions:
+- Write the minimal implementation code required to make all failing tests for items 1 through 9 pass.
+- Run the test suite to verify all tests pass (Green phase).
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
+
+
+User prompt: Now write the refactoration code where have to maintain the code and increase the system design problem in it. SQL query optimization, parameterized queries, SQL injection protection, cross-script protection, error handling, HTTP code status. If any HTTP code is provided by the backend or any request is fails, then proper interface should be provided or proper code should be provided with a proper message. Database constraints, middleware, sorting, and pagination should be maintained in this.
+Response: Implement ONLY the TDD REFACTOR phase for the following scope in the Event Ticket Booking System project, keeping all existing tests passing and adding/updating tests only as needed to verify the refactoring requirements below. Do NOT include anything outside the items listed below.
+
+Scope for this session (TDD REFACTOR phase only):
+1. Add a new event (Admin only)
+2. Get all upcoming events
+3. Search events by name
+4. Filter events by venue
+5. Filter events by category
+6. Filter events by date
+7. Filter events by price
+8. Update an event (Admin only)
+9. Delete an event (Admin only)
+
+Refactoring and system design requirements to apply across items 1 through 9:
+- Refactor and structure the code cleanly (maintainability, separation of concerns, and system design improvements).
+- Optimize SQL queries and enforce database constraints.
+- Use parameterized queries to prevent SQL injection, and include cross-site scripting (XSS) / cross-script protection.
+- Add middleware, sorting, and pagination.
+- Standardize error handling and HTTP status codes: whenever an HTTP status code is returned by the backend or a request fails, return a consistent error interface/payload with an appropriate HTTP status code and clear error message.
+
+Instructions:
+- Refactor items 1 through 9 with the requirements above while keeping existing behavior intact.
+- Run the test suite to verify all tests pass after refactoring.
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
+
+
+User prompt: 1. Implement the ticket booking API. 2. Validate the requested ticket quantity. 3. Ensure the quantity is a whole number. 4. Ensure the quantity is at least one. 5. Ensure the requested quantity does not exceed available seats. 6. Prevent booking for past events. 7. Calculate the total booking price. 8. Store the user ID, event ID, ticket quantity, and total price. 9. Store the booking date and time. 10. Store the booking status. 11. Reduce the available seats after a successful booking. 12. Ensure invalid booking requests do not change available seats. for the red
+Response: Implement ONLY the TDD RED phase (failing tests) for the following scope in the Event Ticket Booking System project. Do NOT implement production feature logic, Green phase code, or Refactor phase code, and do NOT include anything outside the items listed below.
+
+Scope for this session (TDD RED phase only):
+1. Implement the ticket booking API
+2. Validate the requested ticket quantity
+3. Ensure the quantity is a whole number
+4. Ensure the quantity is at least one
+5. Ensure the requested quantity does not exceed available seats
+6. Prevent booking for past events
+7. Calculate the total booking price
+8. Store the user ID, event ID, ticket quantity, and total price
+9. Store the booking date and time
+10. Store the booking status
+11. Reduce the available seats after a successful booking
+12. Ensure invalid booking requests do not change available seats
+
+Instructions:
+- Write failing test cases covering items 1 through 12 above.
+- Run the test suite to confirm the tests fail (Red phase) because the functionality is not implemented yet.
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
+
+
+User prompt: green
+Response: Implement ONLY the TDD GREEN phase (minimal production code to make the existing failing tests pass) for the following scope in the Event Ticket Booking System project. Do NOT perform Refactor phase cleanup/optimization beyond what is needed to pass the tests, and do NOT include anything outside the items listed below.
+
+Scope for this session (TDD GREEN phase only):
+1. Implement the ticket booking API
+2. Validate the requested ticket quantity
+3. Ensure the quantity is a whole number
+4. Ensure the quantity is at least one
+5. Ensure the requested quantity does not exceed available seats
+6. Prevent booking for past events
+7. Calculate the total booking price
+8. Store the user ID, event ID, ticket quantity, and total price
+9. Store the booking date and time
+10. Store the booking status
+11. Reduce the available seats after a successful booking
+12. Ensure invalid booking requests do not change available seats
+
+Instructions:
+- Write the minimal implementation code required to make all failing tests for items 1 through 12 pass.
+- Run the test suite to verify all tests pass (Green phase).
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
+
+
+User prompt: Avoid overselling tickets when multiple requests arrive together. kaisa handle krta hai
+Response: Jab multiple booking requests ek saath aate hain (race condition), to normal SELECT available_seats -> check -> UPDATE waala flow fail ho sakta hai kyunki do requests ek hi snapshot padh ke dono seats book kar sakti hain.
+Isko handle karne ke main tareeke ye hain:
+1. Atomic Conditional SQL Update (Sabse clean & direct SQL approach)
+Ek hi database transaction ke andar seats decrement karo, aur WHERE condition mein check lagao ki seats kaafi hain aur event future ka hai:
+UPDATE events
+SET available_seats = available_seats - :tickets
+WHERE id = :event_id
+ AND available_seats >= :tickets
+ AND event_datetime > NOW()
+RETURNING *;
+
+* Agar rowCount === 0 (ya 0 rows updated): ya to seats kam hain, ya event past ka hai, ya event exist nahi karta — request reject karo (400 / 409 Conflict) aur koi booking record insert mat karo.
+* Agar 1 row update hui: usi transaction ke andar bookings table mein entry insert karo aur COMMIT karo.
+2. Database Transaction + Row-Level Lock (FOR UPDATE)
+Jab booking insert aur seat deduction ko ek saath safely manage karna ho:
+* Transaction start karo (BEGIN).
+* Event row ko lock karo: SELECT * FROM events WHERE id = :event_id FOR UPDATE;.
+* Baaki concurrent requests is row ke lock release hone (COMMIT / ROLLBACK) tak wait karengi.
+* Lock milne ke baad fresh available_seats aur past-event check karo, seats ghatao, booking save karo, aur COMMIT karo.
+3. DB Check Constraint (Safety Net)
+Schema level pe bhi constraint rakho taaki galti se kabhi negative seats na jaayein:
+* CHECK (available_seats >= 0)
+* Agar constraint violate ho to DB error ko catch karke clean 400/409 response do.
+4. High-Traffic / Distributed Scale (Optional / Advanced)
+Agar bahut heavy concurrency ho (jaise flash sales):
+* Per-event Redis lock / atomic Lua script ya queue se serialize kar sakte ho, lekin final source of truth hamesha database transaction + constraint hi rehna chahiye.
+Kya tumhare current stack (jaise Node/TypeScript + SQL/Prisma ya FastAPI + SQL) ke hisaab se iska test case + implementation snippet dikhaun?
+________________
+
+
+User prompt: Update available seats only when sufficient seats exist. Maintain correct booking and event records.Idempotency – Prevent duplicate bookings when a request is retried. Server-Side Validation – Never trust ticket quantity or price received from the frontend.Understand row-level locking in PostgreSQL.Handle insufficient seats, invalid quantities and failed transactions. Restore the original database state if booking fails. write prompt for refactoring
+Response: Implement ONLY the TDD REFACTOR phase for the following scope in the Event Ticket Booking System project, keeping all existing tests passing and adding/updating tests only as needed to verify the refactoring requirements below. Do NOT include anything outside the items listed below.
+
+Scope for this session (TDD REFACTOR phase only):
+- Update available seats only when sufficient seats exist
+- Maintain correct booking and event records
+- Idempotency: prevent duplicate bookings when a request is retried
+- Server-side validation: never trust ticket quantity or price received from the frontend
+- Use row-level locking in PostgreSQL to handle concurrent booking requests safely
+- Handle insufficient seats, invalid quantities, and failed transactions
+- Roll back / restore the original database state if booking fails
+
+Instructions:
+- Refactor the ticket booking implementation and tests with the requirements above while keeping existing behavior intact.
+- Run the test suite to verify all tests pass after refactoring.
+- Do not add any features, endpoints, business rules, UI, or extra scope not listed above.
+
+________________
