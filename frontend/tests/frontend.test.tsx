@@ -226,6 +226,15 @@ describe('application routes and access', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Events are temporarily unavailable')
   })
 
+  it('shows a catalog error when the event endpoint returns HTML with a successful status', async () => {
+    await reply('get', '/events', '<!doctype html><title>Frontend fallback</title>')
+    await open(routes.events)
+
+    expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeTruthy()
+    expect((await screen.findByRole('alert')).textContent).toContain('The events API returned an unexpected response.')
+    expect(screen.queryByRole('heading', { name: /something went wrong/i })).toBeNull()
+  })
+
   it('shows the updated booking status after cancellation on the bookings screen', async () => {
     const token = tokenFor(user)
     localStorage.setItem(tokenKey, token)

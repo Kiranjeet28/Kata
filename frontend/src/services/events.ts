@@ -12,6 +12,9 @@ function readEvents(path: string, query: EventQuery, token: string | null): Prom
 
   return eventsCache.read(key, async () => {
     const { data } = await api.get<EventList>(path, { params: query })
+    if (!Array.isArray(data?.events)) {
+      throw new Error('The events API returned an unexpected response.')
+    }
     return data
   })
 }
