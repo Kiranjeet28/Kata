@@ -1,0 +1,31 @@
+import type { Role } from '../types/api'
+
+export const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
+export const eventCacheTtlMs = 60_000
+export const bookingCacheTtlMs = 30_000
+
+export const routes = {
+  home: '/',
+  events: '/events',
+  login: '/login',
+  register: '/register',
+  search: '/events/search',
+  bookings: '/bookings',
+  admin: '/admin',
+}
+
+export const storageKeys = { accessToken: 'accessToken' }
+export const httpStatus = { unauthorized: 401, forbidden: 403 }
+export const permissions = { manageEvents: ['ADMIN'] as readonly Role[] }
+
+export const apiPaths = {
+  login: '/auth/login',
+  register: '/auth/register',
+  currentUser: '/auth/user',
+  events: '/events',
+  searchEvents: '/events/search',
+  event: (id: string) => '/events/' + encodeURIComponent(id),
+  bookings: '/bookings',
+  myBookings: '/bookings/me',
+  cancelBooking: (id: string) => '/bookings/' + encodeURIComponent(id) + '/cancel',
+}
