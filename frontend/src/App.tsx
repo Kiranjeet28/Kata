@@ -8,15 +8,18 @@ function AppContent() {
   const { accessToken } = useAuth()
 
   return (
-    <>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3">Skip to content</a>
+    <div className="flex min-h-screen flex-col">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3">Skip to content</a>
       <SiteHeader />
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="page-shell min-w-0 flex-1 py-8">
         <EventBookingProvider key={accessToken}>
           <AppRouter />
         </EventBookingProvider>
       </main>
-    </>
+      <footer className="border-t border-border bg-surface">
+        <div className="page-shell py-4 text-caption text-muted">Kata Tickets</div>
+      </footer>
+    </div>
   )
 }
 

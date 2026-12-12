@@ -1,0 +1,32 @@
+@theme static {
+  --color-primary: #2256a7;
+  --color-secondary: #344867;
+  --color-surface: #ffffff;
+  --color-background: #f5f7fb;
+  --color-text: #18243a;
+  --color-muted: #4c5d75;
+  --color-border: #c6d0df;
+  --color-success: #176044;
+  --color-warning: #814b09;
+  --color-error: #9e2538;
+  --color-info: #185d85;
+  --font-sans: system-ui, sans-serif;
+  --text-h1: clamp(1.875rem, 4vw, 2.5rem);
+  --text-h2: 1.5rem;
+  --text-h3: 1.25rem;
+  --text-h4: 1.0625rem;
+  --text-body: 1rem;
+  --text-caption: 0.875rem;
+  --text-label: 0.9375rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --container-page: 72rem;
+  --container-form: 28rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}

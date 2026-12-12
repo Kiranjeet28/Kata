@@ -15,11 +15,20 @@ export function usePathname() {
   return useSyncExternalStore(subscribe, () => window.location.pathname)
 }
 
-export function navigate(to: string, replace = false) {
+type RouteState = { returnTo?: string }
+
+export function getReturnPath(): string | null {
+  const path: unknown = window.history.state?.returnTo
+  return typeof path === 'string' && path.startsWith('/') && new URL(path, window.location.origin).origin === window.location.origin
+    ? path
+    : null
+}
+
+export function navigate(to: string, replace = false, state: RouteState | null = null) {
   if (replace) {
-    window.history.replaceState(null, '', to)
+    window.history.replaceState(state, '', to)
   } else {
-    window.history.pushState(null, '', to)
+    window.history.pushState(state, '', to)
   }
   window.dispatchEvent(new Event(navigationEvent))
   document.documentElement.scrollTop = 0

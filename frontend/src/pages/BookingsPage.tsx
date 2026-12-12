@@ -1,53 +1,67 @@
 import { useEffect, useState } from 'react'
-import { StatusMessage } from '../components/StatusMessage'
+import { PageSection } from '../components/PageSection'
+import { Button, DataTable, Dialog, Feedback } from '../components/ui'
+import { routes } from '../config/app'
 import { useEventBookings } from '../context/eventBookingState'
+import { RouteLink } from '../routes/RouteLink'
+import type { Booking } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 import { formatPrice } from '../utils/format'
 
 export default function BookingsPage() {
   const { bookings, loadBookings, cancelBooking } = useEventBookings()
-  const [pending, setPending] = useState<string | null>(null)
+  const [selected, setSelected] = useState<Booking | null>(null)
+  const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [cancelled, setCancelled] = useState(false)
 
   useEffect(() => { void loadBookings() }, [loadBookings])
 
-  async function cancel(id: string) {
-    if (pending) return
-    setPending(id)
+  async function confirmCancellation() {
+    if (!selected || pending) return
+    setPending(true)
     setError('')
     try {
-      await cancelBooking(id)
+      await cancelBooking(selected.id)
+      setCancelled(true)
+      setSelected(null)
     } catch (failure) {
       setError(normalizeApiError(failure).message)
     } finally {
-      setPending(null)
+      setPending(false)
     }
   }
 
   return (
-    <section className="space-y-5">
-      <h1 className="page-title">My bookings</h1>
-      {(bookings.status === 'idle' || bookings.status === 'loading') && <StatusMessage>Loading bookings…</StatusMessage>}
-      {bookings.error && <StatusMessage error>{bookings.error.message}</StatusMessage>}
-      {error && <StatusMessage error>{error}</StatusMessage>}
-      {bookings.status === 'ready' && !bookings.data.length && <StatusMessage>You have no bookings yet.</StatusMessage>}
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {bookings.data.map((booking) => (
-          <li key={booking.id} className="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 className="break-all text-lg font-semibold">Booking {booking.id}</h2>
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt>Tickets</dt><dd>{booking.quantity}</dd>
-              <dt>Total</dt><dd>{formatPrice(booking.total_price)}</dd>
-              <dt>Status</dt><dd className="capitalize" aria-live="polite">{booking.status}</dd>
-            </dl>
-            {booking.status === 'confirmed' && (
-              <button type="button" className="button-outline mt-4" disabled={pending !== null} onClick={() => { void cancel(booking.id) }}>
-                {pending === booking.id ? 'Cancelling…' : 'Cancel booking'}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <PageSection title="My bookings">
+      {(bookings.status === 'idle' || bookings.status === 'loading') && <Feedback kind="loading" message="Loading bookings…" />}
+      {bookings.error && <Feedback kind="error" message={bookings.error.message} action={<Button variant="outline" onClick={() => { void loadBookings() }}>Try again</Button>} />}
+      {cancelled && <Feedback kind="success" message="Your booking was cancelled." />}
+      {bookings.status === 'ready' && !bookings.data.length && (
+        <Feedback kind="empty" message="You have no bookings yet." action={<RouteLink to={routes.events}>Browse events</RouteLink>} />
+      )}
+      {bookings.data.length > 0 && (
+        <DataTable
+          caption="My bookings"
+          rows={bookings.data}
+          columns={[
+            { key: 'id', heading: 'Booking', render: (row) => <span className="break-all">{row.id}</span> },
+            { key: 'quantity', heading: 'Tickets' },
+            { key: 'total_price', heading: 'Total', render: (row) => formatPrice(row.total_price) },
+            { key: 'status', heading: 'Status', render: (row) => <span className="capitalize">{row.status}</span> },
+            { key: 'event_id', heading: 'Action', render: (row) => row.status === 'confirmed' && (
+              <Button variant="outline" aria-haspopup="dialog" onClick={() => { setError(''); setCancelled(false); setSelected(row) }}>Cancel booking</Button>
+            ) },
+          ]}
+        />
+      )}
+      <Dialog title="Cancel booking" open={selected !== null} onClose={() => { if (!pending) setSelected(null) }}>
+        <div className="grid gap-3">
+          <p>Cancel this booking and return its tickets to the event?</p>
+          {error && <Feedback kind="error" message={error} />}
+          <Button variant="destructive" loading={pending} onClick={() => { void confirmCancellation() }}>Confirm cancellation</Button>
+        </div>
+      </Dialog>
+    </PageSection>
   )
 }

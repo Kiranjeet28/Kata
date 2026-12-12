@@ -243,6 +243,8 @@ describe('application routes and access', () => {
 
     expect(await screen.findByText(/^confirmed$/i)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /cancel booking/i }))
+    const confirmation = await screen.findByRole('dialog', { name: /cancel booking/i })
+    fireEvent.click(within(confirmation).getByRole('button', { name: /confirm cancellation/i }))
 
     expect(await screen.findByText(/^cancelled$/i)).toBeTruthy()
     expect(screen.queryByText(/^confirmed$/i)).toBeNull()

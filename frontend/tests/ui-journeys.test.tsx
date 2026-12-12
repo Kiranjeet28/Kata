@@ -358,6 +358,7 @@ describe('feedback across journeys', () => {
     const fallback = fixtures()
     await openPage('/events', undefined, (request) => request.url === '/events' ? pendingEvents : fallback(request))
 
+    await screen.findByRole('heading', { level: 1, name: /upcoming events/i })
     const status = await screen.findByRole('status')
     expect(status.textContent).toMatch(/loading events/i)
     expect(status.getAttribute('aria-live')).toBe('polite')

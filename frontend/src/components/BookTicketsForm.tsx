@@ -1,48 +1,55 @@
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useEventBookings } from '../context/eventBookingState'
 import { normalizeApiError } from '../utils/errors'
-import { StatusMessage } from './StatusMessage'
+import { Button, Dialog, Feedback, Input } from './ui'
 
-export function BookTicketsForm({ eventId }: { eventId: string }) {
-  const id = useId()
+export function BookTicketsForm({ eventId, eventName }: { eventId: string; eventName: string }) {
   const { createBooking } = useEventBookings()
   const retry = useRef<{ quantity: number; key: string } | null>(null)
+  const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const [error, setError] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
     const quantity = Number(new FormData(event.currentTarget).get('quantity'))
-    if (!Number.isSafeInteger(quantity) || quantity < 1) return
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
+      setError('Enter a whole number of tickets greater than zero.')
+      return
+    }
 
     setPending(true)
-    setMessage(null)
+    setError('')
     try {
       if (retry.current?.quantity !== quantity) retry.current = { quantity, key: crypto.randomUUID() }
       await createBooking({ eventId, quantity }, retry.current.key)
       retry.current = null
-      setMessage({ text: 'Booking confirmed.', error: false })
-    } catch (error) {
-      const normalized = normalizeApiError(error)
+      setConfirmed(true)
+      setOpen(false)
+    } catch (failure) {
+      const normalized = normalizeApiError(failure)
       if (normalized.status !== null && normalized.status < 500) retry.current = null
-      setMessage({ text: normalized.message, error: true })
+      setError(normalized.message)
     } finally {
       setPending(false)
     }
   }
 
   return (
-    <form className="space-y-3" onSubmit={submit}>
-      <div className="flex flex-wrap items-end gap-2">
-        <label htmlFor={id} className="grid gap-1 text-sm font-medium">
-          Tickets
-          <input id={id} name="quantity" type="number" min={1} step={1} required defaultValue={1} className="field w-20" />
-        </label>
-        <button type="submit" className="button" disabled={pending}>{pending ? 'Booking…' : 'Book tickets'}</button>
-      </div>
-      {message && <StatusMessage error={message.error}>{message.text}</StatusMessage>}
-    </form>
+    <div className="space-y-3">
+      <Button aria-haspopup="dialog" onClick={() => { setError(''); setConfirmed(false); setOpen(true) }}>Book tickets</Button>
+      {confirmed && <Feedback kind="success" message="Booking confirmed." />}
+      <Dialog title="Book tickets" open={open} onClose={() => { if (!pending) setOpen(false) }}>
+        <form onSubmit={submit} className="form-fields">
+          <p>{eventName}</p>
+          <Input label="Tickets" name="quantity" type="number" min={1} step={1} required defaultValue={1} />
+          {error && <Feedback kind="error" message={error} />}
+          <Button type="submit" loading={pending}>Confirm booking</Button>
+        </form>
+      </Dialog>
+    </div>
   )
 }

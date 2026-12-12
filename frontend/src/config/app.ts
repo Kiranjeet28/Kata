@@ -12,6 +12,9 @@ export const routes = {
   search: '/events/search',
   bookings: '/bookings',
   admin: '/admin',
+  adminEvents: '/admin/events',
+  adminCreateEvent: '/admin/events/new',
+  adminBookings: '/admin/bookings',
 }
 
 export const storageKeys = { accessToken: 'accessToken' }

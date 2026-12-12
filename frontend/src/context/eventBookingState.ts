@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ApiError, Booking, CreateBookingInput, Event, EventList, EventQuery, UpdateEventInput } from '../types/api'
+import type { ApiError, Booking, CreateBookingInput, CreateEventInput, Event, EventList, EventQuery, UpdateEventInput } from '../types/api'
 
 export type Resource<T> = {
   data: T
@@ -11,8 +11,9 @@ type EventBookingState = {
   catalog: Resource<EventList>
   search: Resource<EventList>
   bookings: Resource<Booking[]>
-  loadEvents(): Promise<void>
-  searchEvents(query: EventQuery): Promise<void>
+  loadEvents(refresh?: boolean): Promise<void>
+  searchEvents(query: EventQuery, refresh?: boolean): Promise<void>
+  createEvent(input: CreateEventInput): Promise<Event>
   updateEvent(id: string, change: UpdateEventInput): Promise<Event>
   loadBookings(): Promise<void>
   createBooking(input: CreateBookingInput, idempotencyKey?: string): Promise<Booking>

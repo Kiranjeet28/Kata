@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { ComponentType, ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import ts from 'typescript'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const modules = import.meta.glob('../src/**/*.{ts,tsx}')
-const raw = import.meta.glob<string>('../src/**/*.{ts,tsx,css}', {
+const raw = import.meta.glob<string>('../src/**/*.{ts,tsx}', {
   query: '?raw',
   import: 'default',
   eager: true,
 })
+const sourceDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 
 const palette = ['primary', 'secondary', 'surface', 'background', 'text', 'border', 'success', 'warning', 'error', 'info']
 const typeRoles = ['h1', 'h2', 'h3', 'h4', 'body', 'caption', 'label']
@@ -18,6 +22,7 @@ const spacingRoles = ['xs', 'sm', 'md', 'lg', 'xl']
 const breakpoints = { sm: 40, md: 48, lg: 64, xl: 80 }
 
 function readSource(path: string) {
+  if (path.endsWith('.css')) return readFileSync(join(sourceDir, path), 'utf8')
   const content = raw['../src/' + path]
   expect(content, 'Expected source file ' + path).toBeTypeOf('string')
   return content
@@ -31,9 +36,9 @@ function tokenValue(css: string, token: string) {
 
 function themeConsumers() {
   return Object.entries(raw)
-    .filter(([path]) => path.endsWith('.css') || path.endsWith('.tsx'))
-    .filter(([path]) => path !== '../src/styles/theme.css')
+    .filter(([path]) => path.endsWith('.tsx'))
     .map(([, content]) => content)
+    .concat(readSource('index.css'))
     .join('\n')
 }
 

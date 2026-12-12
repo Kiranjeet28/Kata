@@ -1,5 +1,5 @@
 import { apiPaths, eventCacheTtlMs } from '../config/app'
-import type { Event, EventList, EventQuery, UpdateEventInput } from '../types/api'
+import type { CreateEventInput, Event, EventList, EventQuery, UpdateEventInput } from '../types/api'
 import { createResponseCache } from './cache'
 import { api } from './client'
 import { activeToken } from './session'
@@ -19,12 +19,20 @@ function readEvents(path: string, query: EventQuery, token: string | null): Prom
   })
 }
 
-export function listEvents(query: EventQuery = {}): Promise<EventList> {
+export function listEvents(query: EventQuery = {}, refresh = false): Promise<EventList> {
+  if (refresh) eventsCache.invalidate()
   return readEvents(apiPaths.events, query, null)
 }
 
-export function searchEvents(query: EventQuery): Promise<EventList> {
+export function searchEvents(query: EventQuery, refresh = false): Promise<EventList> {
+  if (refresh) eventsCache.invalidate()
   return readEvents(apiPaths.searchEvents, query, activeToken())
+}
+
+export async function createEvent(input: CreateEventInput): Promise<Event> {
+  const { data } = await api.post<{ event: Event }>(apiPaths.events, input)
+  eventsCache.invalidate()
+  return data.event
 }
 
 export async function updateEvent(id: string, change: UpdateEventInput): Promise<Event> {

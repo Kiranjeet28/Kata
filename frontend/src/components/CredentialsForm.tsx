@@ -1,8 +1,8 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { LoginInput } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
-import { StatusMessage } from './StatusMessage'
+import { Button, Feedback, Input } from './ui'
 
 type Props = {
   action: string
@@ -11,7 +11,6 @@ type Props = {
 }
 
 export function CredentialsForm({ action, registration = false, onSubmit }: Props) {
-  const id = useId()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -32,25 +31,11 @@ export function CredentialsForm({ action, registration = false, onSubmit }: Prop
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 grid gap-4">
-      <label htmlFor={id + '-email'} className="grid gap-1 font-medium">
-        Email
-        <input className="field" id={id + '-email'} type="email" name="email" autoComplete="email" required />
-      </label>
-      <label htmlFor={id + '-password'} className="grid gap-1 font-medium">
-        Password
-        <input
-          className="field"
-          id={id + '-password'}
-          type="password"
-          name="password"
-          autoComplete={registration ? 'new-password' : 'current-password'}
-          minLength={registration ? 8 : undefined}
-          required
-        />
-      </label>
-      {error && <StatusMessage error>{error}</StatusMessage>}
-      <button type="submit" className="button" disabled={submitting}>{submitting ? 'Submitting…' : action}</button>
+    <form onSubmit={submit} className="form-fields">
+      <Input label="Email" type="email" name="email" autoComplete="email" required />
+      <Input label="Password" type="password" name="password" autoComplete={registration ? 'new-password' : 'current-password'} minLength={registration ? 8 : undefined} required />
+      {error && <Feedback kind="error" message={error} />}
+      <Button type="submit" loading={submitting}>{action}</Button>
     </form>
   )
 }

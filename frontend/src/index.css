@@ -1,79 +1,89 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
 
 @layer base {
   body {
     min-height: 100vh;
-    background: var(--color-slate-50);
-    color: var(--color-slate-800);
+    background: var(--color-background);
+    color: var(--color-text);
+    font: var(--text-body)/1.5 var(--font-sans);
   }
 
-  a {
-    color: var(--color-blue-700);
-    text-underline-offset: 0.25rem;
-  }
+  h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; }
+  h1 { font-size: var(--text-h1); }
+  h2 { font-size: var(--text-h2); }
+  h3 { font-size: var(--text-h3); }
+  h4 { font-size: var(--text-h4); }
 
-  a:hover {
-    text-decoration: underline;
-  }
+  a { color: var(--color-primary); text-underline-offset: 0.25rem; }
+  a:hover { text-decoration: underline; }
 
-  :where(a, button, input):focus-visible {
-    outline: 2px solid var(--color-blue-700);
-    outline-offset: 2px;
+  :where(a, button, input, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  .page-title {
-    color: var(--color-slate-950);
-    font-size: clamp(1.875rem, 4vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: -0.025em;
+  .page-shell {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(var(--space-md), 4vw, var(--space-xl));
   }
 
-  .field {
-    min-height: 2.5rem;
+  .page-section { display: grid; gap: var(--space-lg); align-content: start; }
+  .form-panel { width: 100%; max-width: var(--container-form); margin-inline: auto; }
+  .form-fields { display: grid; gap: var(--space-md); }
+  .field-label { display: grid; gap: var(--space-xs); font-size: var(--text-label); font-weight: 600; }
+  .field-hint { font-size: var(--text-caption); font-weight: 400; color: var(--color-error); }
+
+  .ui-input {
+    min-height: 2.75rem;
     min-width: 0;
-    border: 1px solid var(--color-slate-400);
-    border-radius: 0.375rem;
-    background: white;
-    padding: 0.5rem 0.75rem;
-    color: var(--color-slate-950);
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 400;
   }
 
-  .button,
-  .button-outline {
+  .ui-input[aria-invalid="true"] { border-color: var(--color-error); }
+
+  .ui-button {
     display: inline-flex;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: 0.375rem;
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
+    gap: var(--space-sm);
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--text-label);
+    font-weight: 650;
     cursor: pointer;
   }
 
-  .button {
-    background: var(--color-blue-700);
-    color: white;
+  .ui-button[data-variant="primary"] { background: var(--color-primary); color: var(--color-surface); }
+  .ui-button[data-variant="secondary"] { background: var(--color-secondary); color: var(--color-surface); }
+  .ui-button[data-variant="outline"] { border-color: var(--color-border); color: var(--color-text); background: var(--color-surface); }
+  .ui-button[data-variant="destructive"] { background: var(--color-error); color: var(--color-surface); }
+  .ui-button:hover:not(:disabled) { filter: brightness(0.91); }
+  .ui-button:disabled { opacity: 0.62; cursor: not-allowed; }
+
+  .ui-dialog {
+    width: min(var(--container-form), calc(100% - 2 * var(--space-md)));
+    max-height: calc(100% - 2 * var(--space-md));
+    margin: auto;
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 0.875rem;
+    padding: var(--space-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
   }
 
-  .button:hover:not(:disabled) {
-    background: var(--color-blue-800);
-  }
-
-  .button-outline {
-    border: 1px solid var(--color-slate-400);
-    background: white;
-    color: var(--color-slate-900);
-  }
-
-  .button-outline:hover:not(:disabled) {
-    background: var(--color-slate-100);
-  }
-
-  :is(.button, .button-outline):disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
+  .ui-dialog::backdrop { background: rgb(24 36 58 / 58%); }
 }
