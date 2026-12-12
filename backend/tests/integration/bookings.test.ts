@@ -10,6 +10,7 @@ jest.mock('@supabase/supabase-js', () => {
 
   let availableSeats = 10;
   const bookings: Array<Record<string, unknown>> = [];
+  const ticketHolds: Array<Record<string, unknown>> = [];
 
   const futureEvent = {
     id: 'event-1',
@@ -24,6 +25,130 @@ jest.mock('@supabase/supabase-js', () => {
     date: '2000-01-01T19:00:00.000Z',
     price: 30,
   };
+
+  const rpc = jest.fn(async (
+    functionName: string,
+    parameters: Record<string, unknown>,
+  ) => {
+    if (functionName === 'hold_tickets') {
+      const eventId = String(parameters.p_event_id);
+      const quantity = Number(parameters.p_quantity);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return {
+          data: null,
+          error: { message: 'Quantity must be a positive whole number' },
+        };
+      }
+      if (eventId === 'past-event') {
+        return {
+          data: null,
+          error: { message: 'Cannot hold tickets for a past event' },
+        };
+      }
+      const heldQuantity = ticketHolds
+        .filter((hold) =>
+          hold.event_id === eventId &&
+          hold.status === 'held',
+        )
+        .reduce((total, hold) => total + Number(hold.quantity), 0);
+      if (quantity > availableSeats - heldQuantity) {
+        return {
+          data: null,
+          error: { message: 'Requested quantity exceeds available seats' },
+        };
+      }
+      const hold = {
+        id: 'hold-1',
+        user_id: 'user-1',
+        event_id: eventId,
+        quantity,
+        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+        status: 'held',
+      };
+      ticketHolds.push(hold);
+      return { data: hold, error: null };
+    }
+
+    if (functionName === 'confirm_ticket_hold') {
+      const holdId = String(parameters.p_hold_id);
+      const hold = ticketHolds.find((item) => item.id === holdId);
+      if (!hold || hold.status !== 'held') {
+        return { data: null, error: { message: 'Ticket hold not found' } };
+      }
+      if (new Date(String(hold.expires_at)).getTime() <= Date.now()) {
+        hold.status = 'expired';
+        return { data: null, error: { message: 'Ticket hold has expired' } };
+      }
+      hold.status = 'confirmed';
+      const quantity = Number(hold.quantity);
+      availableSeats -= quantity;
+      const booking = {
+        id: 'booking-1',
+        user_id: 'user-1',
+        event_id: hold.event_id,
+        quantity,
+        total_price: futureEvent.price * quantity,
+        booking_date: new Date().toISOString(),
+        status: 'confirmed',
+      };
+      bookings.push(booking);
+      return { data: booking, error: null };
+    }
+
+    if (functionName === 'cancel_ticket_hold') {
+      const holdId = String(parameters.p_hold_id);
+      const hold = ticketHolds.find((item) => item.id === holdId);
+      if (!hold || hold.status !== 'held') {
+        return { data: null, error: { message: 'Ticket hold not found' } };
+      }
+      hold.status = 'cancelled';
+      return { data: hold, error: null };
+    }
+
+    if (functionName !== 'book_tickets') {
+      return { data: null, error: { message: 'Unknown RPC function' } };
+    }
+
+    const eventId = String(parameters.p_event_id);
+    const quantity = Number(parameters.p_quantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return {
+        data: null,
+        error: { message: 'Quantity must be a positive whole number' },
+      };
+    }
+    if (eventId === 'past-event') {
+      return {
+        data: null,
+        error: { message: 'Cannot book tickets for a past event' },
+      };
+    }
+    const heldQuantity = ticketHolds
+      .filter((hold) =>
+        hold.event_id === eventId &&
+        hold.status === 'held',
+      )
+      .reduce((total, hold) => total + Number(hold.quantity), 0);
+    if (quantity > availableSeats - heldQuantity) {
+      return {
+        data: null,
+        error: { message: 'Requested quantity exceeds available seats' },
+      };
+    }
+
+    const booking = {
+      id: 'booking-1',
+      user_id: 'user-1',
+      event_id: eventId,
+      quantity,
+      total_price: futureEvent.price * quantity,
+      booking_date: new Date().toISOString(),
+      status: 'confirmed',
+    };
+    bookings.push(booking);
+    availableSeats -= quantity;
+    return { data: booking, error: null };
+  });
 
   const from = jest.fn((table: string) => {
     const query: Record<string, jest.Mock> = {};
@@ -75,15 +200,19 @@ jest.mock('@supabase/supabase-js', () => {
     createClient: jest.fn(() => ({
       auth,
       from,
+      rpc,
     })),
     __authMock: auth,
     __bookingDbMock: {
       from,
+      rpc,
       bookings,
+      ticketHolds,
       getAvailableSeats: () => availableSeats,
       reset: (seats = 10) => {
         availableSeats = seats;
         bookings.length = 0;
+        ticketHolds.length = 0;
       },
     },
   };
@@ -99,7 +228,9 @@ const authMock = (jest.requireMock('@supabase/supabase-js') as {
 
 const bookingDbMock = (jest.requireMock('@supabase/supabase-js') as {
   __bookingDbMock: {
+    rpc: jest.Mock;
     bookings: Array<Record<string, unknown>>;
+    ticketHolds: Array<Record<string, unknown>>;
     getAvailableSeats: () => number;
     reset: (seats?: number) => void;
   };
@@ -250,5 +381,99 @@ describe('ticket booking API', () => {
     expect(quantityResponse.status).toBe(400);
     expect(pastEventResponse.status).toBe(400);
     expect(bookingDbMock.getAvailableSeats()).toBe(10);
+  });
+
+  it('does not change available seats when the atomic booking transaction fails', async () => {
+    bookingDbMock.reset(10);
+    bookingDbMock.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'Database transaction failed' },
+    });
+
+    const response = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    expect(response.status).toBe(500);
+    expect(bookingDbMock.getAvailableSeats()).toBe(10);
+  });
+
+  it('does not oversell when multiple booking requests arrive together', async () => {
+    bookingDbMock.reset(10);
+
+    const responses = await Promise.all([
+      request(app)
+        .post('/api/bookings')
+        .set('Authorization', 'Bearer user-access-token')
+        .send({ eventId: 'event-1', quantity: 6 }),
+      request(app)
+        .post('/api/bookings')
+        .set('Authorization', 'Bearer user-access-token')
+        .send({ eventId: 'event-1', quantity: 6 }),
+    ]);
+
+    expect(responses.filter((response) => response.status === 201)).toHaveLength(1);
+    expect(responses.filter((response) => response.status === 400)).toHaveLength(1);
+    expect(bookingDbMock.getAvailableSeats()).toBe(4);
+  });
+
+  it('creates a temporary quantity hold', async () => {
+    const response = await request(app)
+      .post('/api/bookings/holds')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 3 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.hold).toEqual(
+      expect.objectContaining({
+        id: 'hold-1',
+        event_id: 'event-1',
+        quantity: 3,
+        status: 'held',
+      }),
+    );
+  });
+
+  it('prevents other holds from exceeding seats already held', async () => {
+    await request(app)
+      .post('/api/bookings/holds')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 8 });
+
+    const response = await request(app)
+      .post('/api/bookings/holds')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 3 });
+
+    expect(response.status).toBe(400);
+  });
+
+  it('confirms a valid hold and consumes the held seats', async () => {
+    await request(app)
+      .post('/api/bookings/holds')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 3 });
+
+    const response = await request(app)
+      .post('/api/bookings/holds/hold-1/confirm')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(201);
+    expect(bookingDbMock.getAvailableSeats()).toBe(7);
+  });
+
+  it('cancels a hold without consuming seats', async () => {
+    await request(app)
+      .post('/api/bookings/holds')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 3 });
+
+    const response = await request(app)
+      .delete('/api/bookings/holds/hold-1')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(204);
+    expect(bookingDbMock.ticketHolds[0].status).toBe('cancelled');
   });
 });

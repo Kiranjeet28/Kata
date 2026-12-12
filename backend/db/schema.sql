@@ -18,6 +18,346 @@ create table if not exists public.bookings (
   status text not null
 );
 
+create table if not exists public.booking_holds (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null,
+  event_id uuid not null references public.events(id),
+  quantity integer not null,
+  expires_at timestamptz not null,
+  status text not null default 'held'
+);
+
+alter table public.events
+  drop constraint if exists events_available_seats_nonnegative;
+alter table public.events
+  add constraint events_available_seats_nonnegative
+  check (available_seats >= 0);
+
+alter table public.bookings
+  drop constraint if exists bookings_quantity_positive,
+  drop constraint if exists bookings_total_price_nonnegative,
+  drop constraint if exists bookings_status_confirmed;
+alter table public.bookings
+  add constraint bookings_quantity_positive check (quantity > 0),
+  add constraint bookings_total_price_nonnegative check (total_price >= 0),
+  add constraint bookings_status_confirmed check (status = 'confirmed');
+
+alter table public.booking_holds
+  drop constraint if exists booking_holds_quantity_positive,
+  drop constraint if exists booking_holds_status_valid;
+alter table public.booking_holds
+  add constraint booking_holds_quantity_positive check (quantity > 0),
+  add constraint booking_holds_status_valid
+  check (status in ('held', 'confirmed', 'cancelled', 'expired'));
+
+alter table public.bookings enable row level security;
+
+grant select on public.bookings to authenticated;
+
+drop policy if exists bookings_owner_read on public.bookings;
+create policy bookings_owner_read
+  on public.bookings for select
+  to authenticated
+  using (user_id = auth.uid());
+
+create or replace function public.book_tickets(
+  p_event_id uuid,
+  p_quantity integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_event public.events%rowtype;
+  v_booking public.bookings%rowtype;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if p_quantity is null or p_quantity <= 0 or trunc(p_quantity::numeric) <> p_quantity then
+    raise exception 'Quantity must be a positive whole number';
+  end if;
+
+  select *
+  into v_event
+  from public.events
+  where id = p_event_id
+  for update;
+
+  if not found then
+    raise exception 'Event not found';
+  end if;
+  if v_event.date <= now() then
+    raise exception 'Cannot book tickets for a past event';
+  end if;
+  update public.booking_holds
+  set status = 'expired'
+  where event_id = v_event.id
+    and status = 'held'
+    and expires_at <= now();
+
+  update public.events
+  set available_seats = available_seats - p_quantity
+  where id = v_event.id
+    and date > now()
+    and available_seats - coalesce((
+      select sum(quantity)
+      from public.booking_holds
+      where event_id = v_event.id
+        and status = 'held'
+    ), 0) >= p_quantity
+  returning * into v_event;
+
+  if not found then
+    raise exception 'Requested quantity exceeds available seats';
+  end if;
+
+  insert into public.bookings (
+    user_id,
+    event_id,
+    quantity,
+    total_price,
+    booking_date,
+    status
+  )
+  values (
+    v_user_id,
+    v_event.id,
+    p_quantity,
+    v_event.price * p_quantity,
+    now(),
+    'confirmed'
+  )
+  returning * into v_booking;
+
+  return to_jsonb(v_booking);
+end;
+$$;
+
+revoke all on function public.book_tickets(uuid, integer) from public;
+grant execute on function public.book_tickets(uuid, integer) to authenticated;
+
+alter table public.booking_holds enable row level security;
+
+grant select on public.booking_holds to authenticated;
+
+drop policy if exists booking_holds_owner_read on public.booking_holds;
+create policy booking_holds_owner_read
+  on public.booking_holds for select
+  to authenticated
+  using (user_id = auth.uid());
+
+create or replace function public.hold_tickets(
+  p_event_id uuid,
+  p_quantity integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_event public.events%rowtype;
+  v_hold public.booking_holds%rowtype;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if p_quantity is null or p_quantity <= 0 or trunc(p_quantity::numeric) <> p_quantity then
+    raise exception 'Quantity must be a positive whole number';
+  end if;
+
+  select *
+  into v_event
+  from public.events
+  where id = p_event_id
+  for update;
+
+  if not found then
+    raise exception 'Event not found';
+  end if;
+  if v_event.date <= now() then
+    raise exception 'Cannot hold tickets for a past event';
+  end if;
+
+  update public.booking_holds
+  set status = 'expired'
+  where event_id = v_event.id
+    and status = 'held'
+    and expires_at <= now();
+
+  update public.events
+  set available_seats = available_seats
+  where id = v_event.id
+    and available_seats - coalesce((
+      select sum(quantity)
+      from public.booking_holds
+      where event_id = v_event.id
+        and status = 'held'
+    ), 0) >= p_quantity;
+
+  if not found then
+    raise exception 'Requested quantity exceeds available seats';
+  end if;
+
+  insert into public.booking_holds (
+    user_id,
+    event_id,
+    quantity,
+    expires_at,
+    status
+  )
+  values (
+    v_user_id,
+    v_event.id,
+    p_quantity,
+    now() + interval '10 minutes',
+    'held'
+  )
+  returning * into v_hold;
+
+  return to_jsonb(v_hold);
+end;
+$$;
+
+create or replace function public.confirm_ticket_hold(
+  p_hold_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_hold public.booking_holds%rowtype;
+  v_event public.events%rowtype;
+  v_booking public.bookings%rowtype;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select *
+  into v_hold
+  from public.booking_holds
+  where id = p_hold_id
+  for update;
+
+  if not found or v_hold.user_id <> v_user_id then
+    raise exception 'Ticket hold not found';
+  end if;
+  if v_hold.status <> 'held' then
+    raise exception 'Ticket hold is no longer active';
+  end if;
+  if v_hold.expires_at <= now() then
+    update public.booking_holds
+    set status = 'expired'
+    where id = v_hold.id;
+    raise exception 'Ticket hold has expired';
+  end if;
+
+  select *
+  into v_event
+  from public.events
+  where id = v_hold.event_id
+  for update;
+
+  if v_event.date <= now() then
+    raise exception 'Cannot hold tickets for a past event';
+  end if;
+  update public.events
+  set available_seats = available_seats - v_hold.quantity
+  where id = v_event.id
+    and date > now()
+    and available_seats >= v_hold.quantity;
+
+  if not found then
+    raise exception 'Requested quantity exceeds available seats';
+  end if;
+
+  insert into public.bookings (
+    user_id,
+    event_id,
+    quantity,
+    total_price,
+    booking_date,
+    status
+  )
+  values (
+    v_user_id,
+    v_event.id,
+    v_hold.quantity,
+    v_event.price * v_hold.quantity,
+    now(),
+    'confirmed'
+  )
+  returning * into v_booking;
+
+  update public.booking_holds
+  set status = 'confirmed'
+  where id = v_hold.id;
+
+  return to_jsonb(v_booking);
+end;
+$$;
+
+create or replace function public.cancel_ticket_hold(
+  p_hold_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_hold public.booking_holds%rowtype;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select *
+  into v_hold
+  from public.booking_holds
+  where id = p_hold_id
+  for update;
+
+  if not found or v_hold.user_id <> v_user_id then
+    raise exception 'Ticket hold not found';
+  end if;
+  if v_hold.status <> 'held' then
+    raise exception 'Ticket hold is no longer active';
+  end if;
+
+  update public.booking_holds
+  set status = 'cancelled'
+  where id = v_hold.id;
+
+  select * into v_hold
+  from public.booking_holds
+  where id = p_hold_id;
+
+  return to_jsonb(v_hold);
+end;
+$$;
+
+revoke all on function public.hold_tickets(uuid, integer) from public;
+revoke all on function public.confirm_ticket_hold(uuid) from public;
+revoke all on function public.cancel_ticket_hold(uuid) from public;
+grant execute on function public.hold_tickets(uuid, integer) to authenticated;
+grant execute on function public.confirm_ticket_hold(uuid) to authenticated;
+grant execute on function public.cancel_ticket_hold(uuid) to authenticated;
+
 alter table public.events
   drop constraint if exists events_name_not_blank,
   drop constraint if exists events_venue_not_blank,

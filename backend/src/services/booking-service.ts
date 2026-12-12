@@ -2,14 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { env } from '../config/env';
 import type { Booking } from '../types/booking';
+import type { BookingHold } from '../types/booking-hold';
 import { HttpError } from '../utils/http-error';
-
-const eventSchema = z.object({
-  id: z.string(),
-  date: z.string(),
-  price: z.number(),
-  available_seats: z.number().optional(),
-});
 
 const bookingSchema = z.object({
   id: z.string(),
@@ -19,6 +13,15 @@ const bookingSchema = z.object({
   total_price: z.number(),
   booking_date: z.string(),
   status: z.literal('confirmed'),
+});
+
+const bookingHoldSchema = z.object({
+  id: z.string(),
+  user_id: z.string(),
+  event_id: z.string(),
+  quantity: z.number(),
+  expires_at: z.string(),
+  status: z.literal('held'),
 });
 
 const createBookingClient = (accessToken: string) =>
@@ -35,61 +38,101 @@ const createBookingClient = (accessToken: string) =>
 
 export const createTicketBooking = async (
   input: { eventId: string; quantity: number },
-  userId: string,
   accessToken: string,
 ): Promise<Booking> => {
   const client = createBookingClient(accessToken);
-  const { data: event, error: eventError } = await client
-    .from('events')
-    .select('id, date, price, available_seats')
-    .eq('id', input.eventId)
-    .maybeSingle();
+  const { data: booking, error } = await client.rpc('book_tickets', {
+    p_event_id: input.eventId,
+    p_quantity: input.quantity,
+  });
 
-  if (eventError) {
-    throw eventError;
+  if (error) {
+    if (
+      error.message?.includes('past event') ||
+      error.message?.includes('available seats') ||
+      error.message?.includes('quantity')
+    ) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
   }
-  if (!event) {
-    throw new HttpError(404, 'Event not found');
-  }
-
-  const parsedEvent = eventSchema.parse(event);
-  if (new Date(parsedEvent.date).getTime() <= Date.now()) {
-    throw new HttpError(400, 'Cannot book tickets for a past event');
-  }
-  if (parsedEvent.available_seats === undefined) {
-    throw new HttpError(400, 'Event does not have available seat information');
-  }
-  if (input.quantity > parsedEvent.available_seats) {
-    throw new HttpError(400, 'Requested quantity exceeds available seats');
-  }
-
-  const bookingRecord = {
-    user_id: userId,
-    event_id: parsedEvent.id,
-    quantity: input.quantity,
-    total_price: parsedEvent.price * input.quantity,
-    booking_date: new Date().toISOString(),
-    status: 'confirmed',
-  };
-
-  const { data: booking, error: bookingError } = await client
-    .from('bookings')
-    .insert(bookingRecord)
-    .select()
-    .single();
-
-  if (bookingError) {
-    throw bookingError;
-  }
-
-  const { error: updateError } = await client
-    .from('events')
-    .update({ available_seats: parsedEvent.available_seats - input.quantity })
-    .eq('id', parsedEvent.id);
-
-  if (updateError) {
-    throw updateError;
+  if (!booking) {
+    throw new HttpError(500, 'Booking transaction did not return a result');
   }
 
   return bookingSchema.parse(booking);
+};
+
+export const createTicketHold = async (
+  input: { eventId: string; quantity: number },
+  accessToken: string,
+): Promise<BookingHold> => {
+  const client = createBookingClient(accessToken);
+  const { data: hold, error } = await client.rpc('hold_tickets', {
+    p_event_id: input.eventId,
+    p_quantity: input.quantity,
+  });
+
+  if (error) {
+    if (
+      error.message?.includes('past event') ||
+      error.message?.includes('available seats') ||
+      error.message?.includes('quantity')
+    ) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
+  }
+  if (!hold) {
+    throw new HttpError(500, 'Seat hold transaction did not return a result');
+  }
+
+  return bookingHoldSchema.parse(hold);
+};
+
+export const confirmTicketHold = async (
+  holdId: string,
+  accessToken: string,
+): Promise<Booking> => {
+  const client = createBookingClient(accessToken);
+  const { data: booking, error } = await client.rpc('confirm_ticket_hold', {
+    p_hold_id: holdId,
+  });
+
+  if (error) {
+    if (
+      error.message?.includes('expired') ||
+      error.message?.includes('hold') ||
+      error.message?.includes('past event') ||
+      error.message?.includes('available seats')
+    ) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
+  }
+  if (!booking) {
+    throw new HttpError(500, 'Hold confirmation did not return a booking');
+  }
+
+  return bookingSchema.parse(booking);
+};
+
+export const cancelTicketHold = async (
+  holdId: string,
+  accessToken: string,
+): Promise<void> => {
+  const client = createBookingClient(accessToken);
+  const { error } = await client.rpc('cancel_ticket_hold', {
+    p_hold_id: holdId,
+  });
+
+  if (error) {
+    if (
+      error.message?.includes('hold') ||
+      error.message?.includes('expired')
+    ) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
+  }
 };
