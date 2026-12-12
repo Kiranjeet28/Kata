@@ -12,7 +12,7 @@ const bookingSchema = z.object({
   quantity: z.number(),
   total_price: z.number(),
   booking_date: z.string(),
-  status: z.literal('confirmed'),
+  status: z.enum(['confirmed', 'cancelled']),
 });
 
 const bookingHoldSchema = z.object({
@@ -137,4 +137,47 @@ export const cancelTicketHold = async (
     }
     throw error;
   }
+};
+
+export const getMyBookings = async (
+  userId: string,
+  accessToken: string,
+): Promise<Booking[]> => {
+  const client = createBookingClient(accessToken);
+  const { data, error } = await client
+    .from('bookings')
+    .select('id, user_id, event_id, quantity, total_price, booking_date, status')
+    .eq('user_id', userId)
+    .order('booking_date', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
+
+  return z.array(bookingSchema).parse(data ?? []);
+};
+
+export const cancelBooking = async (
+  bookingId: string,
+  accessToken: string,
+): Promise<Booking> => {
+  const client = createBookingClient(accessToken);
+  const { data, error } = await client.rpc('cancel_booking', {
+    p_booking_id: bookingId,
+  });
+
+  if (error) {
+    if (
+      error.message?.includes('booking') ||
+      error.message?.includes('cancelled')
+    ) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
+  }
+  if (!data) {
+    throw new HttpError(404, 'Booking not found');
+  }
+
+  return bookingSchema.parse(data);
 };

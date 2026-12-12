@@ -13,6 +13,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Added
 
+- 2026-12-12: Added the requested event search, event-seat, event-ticket, user-booking, and booking-cancellation API endpoint names.
 - 2026-12-12: Added 10-minute temporary quantity holds with hold confirmation and cancellation for ticket booking.
 - 2026-12-12: Added the ticket booking API with quantity validation, price calculation, booking storage, and available-seat updates.
 - 2026-12-12: Added Supabase-backed Admin event management and upcoming event search/filtering in the backend.

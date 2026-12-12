@@ -10,6 +10,8 @@ import {
   eventInputSchema,
   eventUpdateSchema,
 } from '../validators/event-validation';
+import { z } from 'zod';
+import { addEventSeats as addSeats } from '../services/event-service';
 
 const getAccessToken = (req: Request): string => {
   const token = req.header('authorization')?.match(/^Bearer\s+(\S+)$/)?.[1];
@@ -28,6 +30,8 @@ export const listEvents: RequestHandler = async (req, res) => {
   const result = await getUpcomingEvents(filters);
   res.status(200).json(result);
 };
+
+export const searchEvents: RequestHandler = listEvents;
 
 export const addEvent: RequestHandler = async (req, res) => {
   const result = eventInputSchema.safeParse(req.body);
@@ -56,4 +60,20 @@ export const editEvent: RequestHandler<{ id: string }> = async (req, res) => {
 export const removeEvent: RequestHandler<{ id: string }> = async (req, res) => {
   await deleteEventRecord(req.params.id, getAccessToken(req));
   res.status(204).end();
+};
+
+export const addEventSeats: RequestHandler<{ id: string }> = async (req, res) => {
+  const result = z.object({ seats: z.number().int().positive() }).safeParse(
+    req.body,
+  );
+  if (!result.success) {
+    throw new HttpError(400, 'Invalid seat quantity');
+  }
+
+  const event = await addSeats(
+    req.params.id,
+    result.data.seats,
+    getAccessToken(req),
+  );
+  res.status(200).json({ event });
 };

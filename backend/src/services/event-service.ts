@@ -159,3 +159,27 @@ export const deleteEvent = async (
     throw new HttpError(404, 'Event not found');
   }
 };
+
+export const addEventSeats = async (
+  id: string,
+  seats: number,
+  accessToken: string,
+): Promise<Event> => {
+  const { data, error } = await createEventsClient(accessToken)
+    .rpc('add_event_seats', {
+      p_event_id: id,
+      p_seats: seats,
+    });
+
+  if (error) {
+    if (error.message?.includes('event') || error.message?.includes('seats')) {
+      throw new HttpError(400, error.message);
+    }
+    throw error;
+  }
+  if (!data) {
+    throw new HttpError(404, 'Event not found');
+  }
+
+  return eventSchema.parse(data);
+};

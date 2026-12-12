@@ -41,7 +41,8 @@ alter table public.bookings
 alter table public.bookings
   add constraint bookings_quantity_positive check (quantity > 0),
   add constraint bookings_total_price_nonnegative check (total_price >= 0),
-  add constraint bookings_status_confirmed check (status = 'confirmed');
+  add constraint bookings_status_valid
+  check (status in ('confirmed', 'cancelled'));
 
 drop index if exists bookings_user_event_idempotency_key_idx;
 create unique index bookings_user_event_idempotency_key_idx
@@ -382,6 +383,95 @@ revoke all on function public.cancel_ticket_hold(uuid) from public;
 grant execute on function public.hold_tickets(uuid, integer) to authenticated;
 grant execute on function public.confirm_ticket_hold(uuid) to authenticated;
 grant execute on function public.cancel_ticket_hold(uuid) to authenticated;
+
+create or replace function public.add_event_seats(
+  p_event_id uuid,
+  p_seats integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_event public.events%rowtype;
+begin
+  if (auth.jwt() -> 'app_metadata' ->> 'role') <> 'ADMIN' then
+    raise exception 'Insufficient permissions';
+  end if;
+  if p_seats is null or p_seats <= 0 or trunc(p_seats::numeric) <> p_seats then
+    raise exception 'Seats must be a positive whole number';
+  end if;
+
+  select *
+  into v_event
+  from public.events
+  where id = p_event_id
+  for update;
+
+  if not found then
+    raise exception 'Event not found';
+  end if;
+
+  update public.events
+  set available_seats = available_seats + p_seats
+  where id = p_event_id
+  returning * into v_event;
+
+  return to_jsonb(v_event);
+end;
+$$;
+
+create or replace function public.cancel_booking(
+  p_booking_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_booking public.bookings%rowtype;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select *
+  into v_booking
+  from public.bookings
+  where id = p_booking_id
+  for update;
+
+  if not found then
+    raise exception 'Booking not found';
+  end if;
+  if v_booking.user_id <> v_user_id then
+    raise exception 'Cannot cancel another user booking';
+  end if;
+  if v_booking.status = 'cancelled' then
+    return to_jsonb(v_booking);
+  end if;
+
+  update public.events
+  set available_seats = available_seats + v_booking.quantity
+  where id = v_booking.event_id;
+
+  update public.bookings
+  set status = 'cancelled'
+  where id = v_booking.id
+  returning * into v_booking;
+
+  return to_jsonb(v_booking);
+end;
+$$;
+
+revoke all on function public.add_event_seats(uuid, integer) from public;
+revoke all on function public.cancel_booking(uuid) from public;
+grant execute on function public.add_event_seats(uuid, integer) to authenticated;
+grant execute on function public.cancel_booking(uuid) to authenticated;
 
 alter table public.events
   drop constraint if exists events_name_not_blank,

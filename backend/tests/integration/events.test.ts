@@ -127,6 +127,23 @@ describe('events API', () => {
     );
   });
 
+  it('supports the named event search endpoint', async () => {
+    authMock.getUser.mockResolvedValue(authResult('USER'));
+
+    const response = await request(app)
+      .get('/api/events/search')
+      .set('Authorization', 'Bearer user-access-token')
+      .query({ name: 'Summer Jazz', minPrice: 20, maxPrice: 60 });
+
+    expect(response.status).toBe(200);
+    expect(eventDbMock.queries[0].ilike).toHaveBeenCalledWith(
+      'name',
+      '%Summer Jazz%',
+    );
+    expect(eventDbMock.queries[0].gte).toHaveBeenCalledWith('price', 20);
+    expect(eventDbMock.queries[0].lte).toHaveBeenCalledWith('price', 60);
+  });
+
   it('filters events by venue', async () => {
     const response = await request(app).get(
       '/api/events?venue=Riverside%20Hall',

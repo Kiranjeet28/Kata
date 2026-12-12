@@ -30,6 +30,37 @@ jest.mock('@supabase/supabase-js', () => {
     functionName: string,
     parameters: Record<string, unknown>,
   ) => {
+    if (functionName === 'add_event_seats') {
+      const seats = Number(parameters.p_seats);
+      if (!Number.isInteger(seats) || seats < 1) {
+        return { data: null, error: { message: 'Seats must be a positive whole number' } };
+      }
+      availableSeats += seats;
+      return {
+        data: {
+          ...futureEvent,
+          venue: 'Riverside Hall',
+          category: 'Music',
+          available_seats: availableSeats,
+        },
+        error: null,
+      };
+    }
+
+    if (functionName === 'cancel_booking') {
+      const bookingId = String(parameters.p_booking_id);
+      const booking = bookings.find((item) => item.id === bookingId);
+      if (!booking) {
+        return { data: null, error: { message: 'Booking not found' } };
+      }
+      if (booking.status === 'cancelled') {
+        return { data: booking, error: null };
+      }
+      booking.status = 'cancelled';
+      availableSeats += Number(booking.quantity);
+      return { data: booking, error: null };
+    }
+
     if (functionName === 'hold_tickets') {
       const eventId = String(parameters.p_event_id);
       const quantity = Number(parameters.p_quantity);
@@ -174,6 +205,22 @@ jest.mock('@supabase/supabase-js', () => {
       }
       return query;
     });
+    let filterUserId = '';
+    query.eq = jest.fn((column: string, value: string) => {
+      if (column === 'id') {
+        eventId = value;
+      }
+      if (column === 'user_id') {
+        filterUserId = value;
+      }
+      return query;
+    });
+    query.order = jest.fn(async () => ({
+      data: table === 'bookings'
+        ? bookings.filter((booking) => booking.user_id === filterUserId)
+        : [],
+      error: null,
+    }));
     query.single = jest.fn(async () => ({
       data:
         table === 'bookings'
@@ -508,5 +555,65 @@ describe('ticket booking API', () => {
 
     expect(response.status).toBe(204);
     expect(bookingDbMock.ticketHolds[0].status).toBe('cancelled');
+  });
+
+  it('books tickets through the event-specific API with tickets in the body', async () => {
+    const response = await request(app)
+      .post('/api/events/event-1/book')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ tickets: 2 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.booking.quantity).toBe(2);
+  });
+
+  it('returns only the logged-in user bookings', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    const response = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(200);
+    expect(response.body.bookings).toHaveLength(1);
+  });
+
+  it('allows only the booking owner to cancel a booking and restores seats', async () => {
+    await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    const response = await request(app)
+      .post('/api/bookings/booking-1/cancel')
+      .set('Authorization', 'Bearer user-access-token');
+
+    expect(response.status).toBe(200);
+    expect(response.body.booking.status).toBe('cancelled');
+    expect(bookingDbMock.getAvailableSeats()).toBe(10);
+  });
+
+  it('adds seats to an event through the Admin API', async () => {
+    authMock.getUser.mockResolvedValue({
+      data: {
+        user: {
+          id: 'admin-id',
+          email: 'admin@example.com',
+          app_metadata: { role: 'ADMIN' },
+        },
+      },
+      error: null,
+    });
+
+    const response = await request(app)
+      .post('/api/events/event-1/add-seats')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send({ seats: 5 });
+
+    expect(response.status).toBe(200);
+    expect(bookingDbMock.getAvailableSeats()).toBe(15);
   });
 });

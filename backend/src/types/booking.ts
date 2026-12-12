@@ -5,5 +5,5 @@ export interface Booking {
   quantity: number;
   total_price: number;
   booking_date: string;
-  status: 'confirmed';
+  status: 'confirmed' | 'cancelled';
 }
