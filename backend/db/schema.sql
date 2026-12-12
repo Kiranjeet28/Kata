@@ -1,5 +1,8 @@
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
+  event_code text not null default (
+    'EVT-' || upper(replace(gen_random_uuid()::text, '-', ''))
+  ),
   name text not null,
   venue text not null,
   category text not null,
@@ -7,6 +10,22 @@ create table if not exists public.events (
   price numeric not null,
   available_seats integer not null default 0
 );
+
+alter table public.events
+  add column if not exists event_code text;
+
+update public.events
+set event_code = 'EVT-' || upper(replace(gen_random_uuid()::text, '-', ''))
+where event_code is null;
+
+alter table public.events
+  alter column event_code set default (
+    'EVT-' || upper(replace(gen_random_uuid()::text, '-', ''))
+  ),
+  alter column event_code set not null;
+
+create unique index if not exists events_event_code_unique_idx
+  on public.events (event_code);
 
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
@@ -477,13 +496,16 @@ alter table public.events
   drop constraint if exists events_name_not_blank,
   drop constraint if exists events_venue_not_blank,
   drop constraint if exists events_category_not_blank,
-  drop constraint if exists events_price_nonnegative;
+  drop constraint if exists events_price_nonnegative,
+  drop constraint if exists events_category_allowed;
 
 alter table public.events
   add constraint events_name_not_blank check (length(btrim(name)) > 0),
   add constraint events_venue_not_blank check (length(btrim(venue)) > 0),
   add constraint events_category_not_blank check (length(btrim(category)) > 0),
-  add constraint events_price_nonnegative check (price >= 0);
+  add constraint events_price_nonnegative check (price >= 0),
+  add constraint events_category_allowed
+    check (category in ('concert', 'conference', 'sports', 'theatre'));
 
 alter table public.events enable row level security;
 

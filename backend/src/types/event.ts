@@ -1,19 +1,30 @@
+export const EVENT_CATEGORIES = [
+  'concert',
+  'conference',
+  'sports',
+  'theatre',
+] as const;
+
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+
 export interface EventInput {
   name: string;
   venue: string;
-  category: string;
+  category: EventCategory;
   date: string;
   price: number;
+  availableSeats: number;
 }
 
 export interface Event extends EventInput {
   id: string;
+  eventCode: string;
 }
 
 export interface EventFilters {
   name?: string;
   venue?: string;
-  category?: string;
+  category?: EventCategory;
   date?: string;
   minPrice?: number;
   maxPrice?: number;

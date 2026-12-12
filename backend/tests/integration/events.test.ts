@@ -11,11 +11,13 @@ jest.mock('@supabase/supabase-js', () => {
   const buildQuery = () => {
     const record = {
       id: 'event-1',
+      event_code: 'EVT-00000000000000000000000000000001',
       name: 'Summer Jazz Festival',
       venue: 'Riverside Hall',
-      category: 'Music',
+      category: 'concert',
       date: '2099-07-14T19:00:00.000Z',
       price: 45,
+      available_seats: 120,
     };
     const query: Record<string, jest.Mock> = {};
     query.select = jest.fn(() => query);
@@ -69,9 +71,10 @@ const testUser = {
 const event = {
   name: 'Summer Jazz Festival',
   venue: 'Riverside Hall',
-  category: 'Music',
+  category: 'concert',
   date: '2099-07-14T19:00:00.000Z',
   price: 45,
+  availableSeats: 120,
 };
 
 const authResult = (role: 'ADMIN' | 'USER') => ({
@@ -105,6 +108,20 @@ describe('events API', () => {
     expect(userResponse.status).toBe(403);
     expect(userResponse.body).toEqual({ error: 'Insufficient permissions' });
     expect(adminResponse.status).toBe(201);
+    expect(adminResponse.body.event).toMatchObject({
+      id: 'event-1',
+      eventCode: 'EVT-00000000000000000000000000000001',
+      category: 'concert',
+      availableSeats: 120,
+    });
+    expect(eventDbMock.queries[0].insert).toHaveBeenCalledWith({
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      date: event.date,
+      price: event.price,
+      available_seats: event.availableSeats,
+    });
   });
 
   it('returns all upcoming events', async () => {
@@ -157,13 +174,41 @@ describe('events API', () => {
   });
 
   it('filters events by category', async () => {
-    const response = await request(app).get('/api/events?category=Music');
+    const response = await request(app).get('/api/events?category=concert');
 
     expect(response.status).toBe(200);
     expect(eventDbMock.queries[0].eq).toHaveBeenCalledWith(
       'category',
-      'Music',
+      'concert',
     );
+  });
+
+  it('rejects categories outside the supported set and negative seat counts', async () => {
+    authMock.getUser.mockResolvedValue(authResult('ADMIN'));
+
+    const invalidCategoryResponse = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send({ ...event, category: 'music' });
+    const invalidSeatsResponse = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send({ ...event, availableSeats: -1 });
+    const eventWithoutSeats = {
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      date: event.date,
+      price: event.price,
+    };
+    const missingSeatsResponse = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer admin-access-token')
+      .send(eventWithoutSeats);
+
+    expect(invalidCategoryResponse.status).toBe(400);
+    expect(invalidSeatsResponse.status).toBe(400);
+    expect(missingSeatsResponse.status).toBe(400);
   });
 
   it('filters events by exact date', async () => {
@@ -262,6 +307,14 @@ describe('events API', () => {
     expect(userResponse.status).toBe(403);
     expect(userResponse.body).toEqual({ error: 'Insufficient permissions' });
     expect(adminResponse.status).toBe(200);
+    expect(eventDbMock.queries[0].update).toHaveBeenCalledWith({
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      date: event.date,
+      price: event.price,
+      available_seats: event.availableSeats,
+    });
   });
 
   it('allows only Admin users to delete an event', async () => {

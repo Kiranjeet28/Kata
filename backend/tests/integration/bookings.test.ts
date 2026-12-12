@@ -14,7 +14,10 @@ jest.mock('@supabase/supabase-js', () => {
 
   const futureEvent = {
     id: 'event-1',
+    event_code: 'EVT-00000000000000000000000000000001',
     name: 'Summer Jazz Festival',
+    venue: 'Riverside Hall',
+    category: 'concert',
     date: '2099-07-14T19:00:00.000Z',
     price: 45,
   };
@@ -39,8 +42,6 @@ jest.mock('@supabase/supabase-js', () => {
       return {
         data: {
           ...futureEvent,
-          venue: 'Riverside Hall',
-          category: 'Music',
           available_seats: availableSeats,
         },
         error: null,

@@ -2,23 +2,31 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { env } from '../config/env';
 import { HttpError } from '../utils/http-error';
-import type {
-  Event,
-  EventFilters,
-  EventInput,
-  EventListResponse,
+import {
+  EVENT_CATEGORIES,
+  type Event,
+  type EventFilters,
+  type EventInput,
+  type EventListResponse,
 } from '../types/event';
 
-const EVENT_COLUMNS = 'id, name, venue, category, date, price';
+const EVENT_COLUMNS =
+  'id, event_code, name, venue, category, date, price, available_seats';
 
 const eventSchema = z.object({
   id: z.string(),
+  event_code: z.string(),
   name: z.string(),
   venue: z.string(),
-  category: z.string(),
+  category: z.enum(EVENT_CATEGORIES),
   date: z.string(),
   price: z.number(),
-});
+  available_seats: z.number(),
+}).transform(({ event_code, available_seats, ...event }) => ({
+  ...event,
+  eventCode: event_code,
+  availableSeats: available_seats,
+}));
 
 const createEventsClient = (accessToken?: string) =>
   createClient(
@@ -106,9 +114,10 @@ export const createEvent = async (
   input: EventInput,
   accessToken: string,
 ): Promise<Event> => {
+  const { availableSeats, ...eventFields } = input;
   const { data, error } = await createEventsClient(accessToken)
     .from('events')
-    .insert(input)
+    .insert({ ...eventFields, available_seats: availableSeats })
     .select(EVENT_COLUMNS)
     .single();
 
@@ -124,9 +133,13 @@ export const updateEvent = async (
   input: Partial<EventInput>,
   accessToken: string,
 ): Promise<Event> => {
+  const { availableSeats, ...eventFields } = input;
+  const updateFields = availableSeats === undefined
+    ? eventFields
+    : { ...eventFields, available_seats: availableSeats };
   const { data, error } = await createEventsClient(accessToken)
     .from('events')
-    .update(input)
+    .update(updateFields)
     .eq('id', id)
     .select(EVENT_COLUMNS)
     .maybeSingle();
