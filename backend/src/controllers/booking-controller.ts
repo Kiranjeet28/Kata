@@ -1,6 +1,5 @@
-import type { Request, RequestHandler } from 'express';
+import type { RequestHandler } from 'express';
 import { z } from 'zod';
-import { HttpError } from '../utils/http-error';
 import {
   cancelTicketHold,
   cancelBooking as cancelTicketBooking,
@@ -9,15 +8,9 @@ import {
   createTicketHold,
   getMyBookings,
 } from '../services/booking-service';
+import { getAccessToken } from '../utils/auth-token';
+import { HttpError } from '../utils/http-error';
 import { bookingInputSchema } from '../validators/booking-validation';
-
-const getAccessToken = (req: Request): string => {
-  const token = req.header('authorization')?.match(/^Bearer\s+(\S+)$/)?.[1];
-  if (!token) {
-    throw new HttpError(401, 'Authentication required');
-  }
-  return token;
-};
 
 export const createBooking: RequestHandler = async (req, res) => {
   const result = bookingInputSchema.safeParse(req.body);

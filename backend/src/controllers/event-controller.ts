@@ -1,25 +1,18 @@
-import type { Request, RequestHandler } from 'express';
-import { HttpError } from '../utils/http-error';
+import type { RequestHandler } from 'express';
+import { z } from 'zod';
 import {
+  addEventSeats as addSeats,
   createEvent as createEventRecord,
   deleteEvent as deleteEventRecord,
   getUpcomingEvents,
   updateEvent as updateEventRecord,
 } from '../services/event-service';
+import { getAccessToken } from '../utils/auth-token';
+import { HttpError } from '../utils/http-error';
 import {
   eventInputSchema,
   eventUpdateSchema,
 } from '../validators/event-validation';
-import { z } from 'zod';
-import { addEventSeats as addSeats } from '../services/event-service';
-
-const getAccessToken = (req: Request): string => {
-  const token = req.header('authorization')?.match(/^Bearer\s+(\S+)$/)?.[1];
-  if (!token) {
-    throw new HttpError(401, 'Authentication required');
-  }
-  return token;
-};
 
 export const listEvents: RequestHandler = async (req, res) => {
   const filters = res.locals.eventFilters;

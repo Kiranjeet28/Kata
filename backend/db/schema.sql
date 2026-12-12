@@ -415,7 +415,7 @@ as $$
 declare
   v_event public.events%rowtype;
 begin
-  if (auth.jwt() -> 'app_metadata' ->> 'role') <> 'ADMIN' then
+  if (auth.jwt() -> 'app_metadata' ->> 'role') is distinct from 'ADMIN' then
     raise exception 'Insufficient permissions';
   end if;
   if p_seats is null or p_seats <= 0 or trunc(p_seats::numeric) <> p_seats then

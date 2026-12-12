@@ -58,6 +58,18 @@ const createBookingClient = (accessToken: string) =>
     },
   );
 
+const throwBookingRpcError = (
+  error: { message: string },
+  invalidRequestMessages: readonly string[],
+): never => {
+  if (
+    invalidRequestMessages.some((message) => error.message.includes(message))
+  ) {
+    throw new HttpError(400, error.message);
+  }
+  throw error;
+};
+
 export const createTicketBooking = async (
   input: { eventId: string; quantity: number },
   accessToken: string,
@@ -71,14 +83,7 @@ export const createTicketBooking = async (
   });
 
   if (error) {
-    if (
-      error.message?.includes('past event') ||
-      error.message?.includes('available seats') ||
-      error.message?.includes('quantity')
-    ) {
-      throw new HttpError(400, error.message);
-    }
-    throw error;
+    throwBookingRpcError(error, ['past event', 'available seats', 'quantity']);
   }
   if (!booking) {
     throw new HttpError(500, 'Booking transaction did not return a result');
@@ -98,14 +103,7 @@ export const createTicketHold = async (
   });
 
   if (error) {
-    if (
-      error.message?.includes('past event') ||
-      error.message?.includes('available seats') ||
-      error.message?.includes('quantity')
-    ) {
-      throw new HttpError(400, error.message);
-    }
-    throw error;
+    throwBookingRpcError(error, ['past event', 'available seats', 'quantity']);
   }
   if (!hold) {
     throw new HttpError(500, 'Seat hold transaction did not return a result');
@@ -124,15 +122,12 @@ export const confirmTicketHold = async (
   });
 
   if (error) {
-    if (
-      error.message?.includes('expired') ||
-      error.message?.includes('hold') ||
-      error.message?.includes('past event') ||
-      error.message?.includes('available seats')
-    ) {
-      throw new HttpError(400, error.message);
-    }
-    throw error;
+    throwBookingRpcError(error, [
+      'expired',
+      'hold',
+      'past event',
+      'available seats',
+    ]);
   }
   if (!booking) {
     throw new HttpError(500, 'Hold confirmation did not return a booking');
@@ -151,13 +146,7 @@ export const cancelTicketHold = async (
   });
 
   if (error) {
-    if (
-      error.message?.includes('hold') ||
-      error.message?.includes('expired')
-    ) {
-      throw new HttpError(400, error.message);
-    }
-    throw error;
+    throwBookingRpcError(error, ['hold', 'expired']);
   }
 };
 
