@@ -5,3 +5,8 @@ All notable feature changes to this project will be documented in this file.
 ## Changed
 
 - 2026-12-12: Updated the repository agent rules in `AGENTS.md` to require changelog entries for feature additions, deletions, and updates.
+- 2026-12-12: Enforced uppercase `USER`/`ADMIN` roles and documented the default role and Supabase-managed JWT signing in backend authentication.
+
+## Added
+
+- 2026-12-12: Added Supabase-backed user registration/login, JWT authentication, and User/Admin authorization routes in the backend.
