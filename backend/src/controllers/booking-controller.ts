@@ -28,6 +28,7 @@ export const createBooking: RequestHandler = async (req, res) => {
   const booking = await createTicketBooking(
     result.data,
     getAccessToken(req),
+    req.header('Idempotency-Key'),
   );
   res.status(201).json({ booking });
 };

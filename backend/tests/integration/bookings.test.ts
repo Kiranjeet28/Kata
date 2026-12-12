@@ -123,6 +123,18 @@ jest.mock('@supabase/supabase-js', () => {
         error: { message: 'Cannot book tickets for a past event' },
       };
     }
+    const idempotencyKey = parameters.p_idempotency_key
+      ? String(parameters.p_idempotency_key)
+      : null;
+    if (idempotencyKey) {
+      const existing = bookings.find((booking) =>
+        booking.event_id === eventId &&
+        booking.idempotency_key === idempotencyKey,
+      );
+      if (existing) {
+        return { data: existing, error: null };
+      }
+    }
     const heldQuantity = ticketHolds
       .filter((hold) =>
         hold.event_id === eventId &&
@@ -144,6 +156,7 @@ jest.mock('@supabase/supabase-js', () => {
       total_price: futureEvent.price * quantity,
       booking_date: new Date().toISOString(),
       status: 'confirmed',
+      idempotency_key: idempotencyKey,
     };
     bookings.push(booking);
     availableSeats -= quantity;
@@ -311,10 +324,30 @@ describe('ticket booking API', () => {
     const response = await request(app)
       .post('/api/bookings')
       .set('Authorization', 'Bearer user-access-token')
-      .send({ eventId: 'event-1', quantity: 3 });
+      .send({ eventId: 'event-1', quantity: 3, price: 1 });
 
     expect(response.status).toBe(201);
     expect(bookingDbMock.bookings[0].total_price).toBe(135);
+  });
+
+  it('returns the existing booking and does not change seats on an idempotent retry', async () => {
+    const firstResponse = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .set('Idempotency-Key', 'booking-retry-1')
+      .send({ eventId: 'event-1', quantity: 2 });
+
+    const retryResponse = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', 'Bearer user-access-token')
+      .set('Idempotency-Key', 'booking-retry-1')
+      .send({ eventId: 'event-1', quantity: 2, price: 1 });
+
+    expect(firstResponse.status).toBe(201);
+    expect(retryResponse.status).toBe(201);
+    expect(retryResponse.body.booking.id).toBe(firstResponse.body.booking.id);
+    expect(bookingDbMock.bookings).toHaveLength(1);
+    expect(bookingDbMock.getAvailableSeats()).toBe(8);
   });
 
   it('stores the user ID, event ID, ticket quantity, and total price', async () => {

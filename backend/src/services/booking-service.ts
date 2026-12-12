@@ -39,11 +39,13 @@ const createBookingClient = (accessToken: string) =>
 export const createTicketBooking = async (
   input: { eventId: string; quantity: number },
   accessToken: string,
+  idempotencyKey?: string,
 ): Promise<Booking> => {
   const client = createBookingClient(accessToken);
   const { data: booking, error } = await client.rpc('book_tickets', {
     p_event_id: input.eventId,
     p_quantity: input.quantity,
+    p_idempotency_key: idempotencyKey ?? null,
   });
 
   if (error) {

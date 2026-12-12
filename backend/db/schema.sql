@@ -15,7 +15,8 @@ create table if not exists public.bookings (
   quantity integer not null,
   total_price numeric not null,
   booking_date timestamptz not null default now(),
-  status text not null
+  status text not null,
+  idempotency_key text
 );
 
 create table if not exists public.booking_holds (
@@ -42,6 +43,11 @@ alter table public.bookings
   add constraint bookings_total_price_nonnegative check (total_price >= 0),
   add constraint bookings_status_confirmed check (status = 'confirmed');
 
+drop index if exists bookings_user_event_idempotency_key_idx;
+create unique index bookings_user_event_idempotency_key_idx
+  on public.bookings (user_id, event_id, idempotency_key)
+  where idempotency_key is not null;
+
 alter table public.booking_holds
   drop constraint if exists booking_holds_quantity_positive,
   drop constraint if exists booking_holds_status_valid;
@@ -62,7 +68,8 @@ create policy bookings_owner_read
 
 create or replace function public.book_tickets(
   p_event_id uuid,
-  p_quantity integer
+  p_quantity integer,
+  p_idempotency_key text default null
 )
 returns jsonb
 language plpgsql
@@ -77,6 +84,22 @@ begin
   v_user_id := auth.uid();
   if v_user_id is null then
     raise exception 'Authentication required';
+  end if;
+  if p_idempotency_key is not null then
+    if btrim(p_idempotency_key) = '' then
+      raise exception 'Invalid idempotency key';
+    end if;
+
+    select *
+    into v_booking
+    from public.bookings
+    where user_id = v_user_id
+      and event_id = p_event_id
+      and idempotency_key = p_idempotency_key;
+
+    if found then
+      return to_jsonb(v_booking);
+    end if;
   end if;
   if p_quantity is null or p_quantity <= 0 or trunc(p_quantity::numeric) <> p_quantity then
     raise exception 'Quantity must be a positive whole number';
@@ -122,7 +145,8 @@ begin
     quantity,
     total_price,
     booking_date,
-    status
+    status,
+    idempotency_key
   )
   values (
     v_user_id,
@@ -130,7 +154,8 @@ begin
     p_quantity,
     v_event.price * p_quantity,
     now(),
-    'confirmed'
+    'confirmed',
+    p_idempotency_key
   )
   returning * into v_booking;
 
@@ -138,8 +163,8 @@ begin
 end;
 $$;
 
-revoke all on function public.book_tickets(uuid, integer) from public;
-grant execute on function public.book_tickets(uuid, integer) to authenticated;
+revoke all on function public.book_tickets(uuid, integer, text) from public;
+grant execute on function public.book_tickets(uuid, integer, text) to authenticated;
 
 alter table public.booking_holds enable row level security;
 

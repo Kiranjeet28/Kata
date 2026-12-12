@@ -4,6 +4,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-12: Refactored ticket booking to validate quantities server-side, derive prices from event records, support retry idempotency, and restore state safely through PostgreSQL transactions.
 - 2026-12-12: Replaced pre-check-only seat allocation with atomic conditional SQL decrements to prevent concurrent overselling.
 - 2026-12-12: Made ticket booking atomic and protected seat allocation with PostgreSQL row locking, database constraints, and booking RLS.
 - 2026-12-12: Refactored event listing with validated optional pagination and sorting, centralized event errors, and database constraints.
