@@ -6,6 +6,7 @@ dotenv.config();
 const environmentSchema = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string().min(1),
+  CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:3000,https://kata-cyan.vercel.app'),
   PORT: z.coerce.number().int().positive().default(3000),
 });
 
