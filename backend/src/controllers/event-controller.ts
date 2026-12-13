@@ -14,6 +14,12 @@ import {
   eventUpdateSchema,
 } from '../validators/event-validation';
 
+function rejectSuppliedEventCode(body: unknown): void {
+  if (body && typeof body === 'object' && ('eventCode' in body || 'event_code' in body)) {
+    throw new HttpError(400, 'Event codes are generated automatically and cannot be supplied or changed.');
+  }
+}
+
 export const listEvents: RequestHandler = async (req, res) => {
   const filters = res.locals.eventFilters;
   if (!filters) {
@@ -27,6 +33,7 @@ export const listEvents: RequestHandler = async (req, res) => {
 export const searchEvents: RequestHandler = listEvents;
 
 export const addEvent: RequestHandler = async (req, res) => {
+  rejectSuppliedEventCode(req.body);
   const result = eventInputSchema.safeParse(req.body);
   if (!result.success) {
     throw new HttpError(400, 'Invalid event data');
@@ -37,6 +44,7 @@ export const addEvent: RequestHandler = async (req, res) => {
 };
 
 export const editEvent: RequestHandler<{ id: string }> = async (req, res) => {
+  rejectSuppliedEventCode(req.body);
   const result = eventUpdateSchema.safeParse(req.body);
   if (!result.success) {
     throw new HttpError(400, 'Invalid event data');

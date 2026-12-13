@@ -118,24 +118,23 @@ describe('events API', () => {
     expect(eventDbMock.queries[0].lt).toHaveBeenCalledWith('date', '2099-08-01T00:00:00.000Z');
   });
 
-  it('uses the database-generated event code and ignores attempted overrides', async () => {
+  it.each(['eventCode', 'event_code'])('rejects supplied %s on create and update before writing to the database', async (field) => {
     authMock.getUser.mockResolvedValue(authResult('ADMIN'));
+    const existingCode = 'EVT-00000000000000000000000000000001';
     const created = await request(app)
       .post('/api/events')
       .set('Authorization', 'Bearer admin-access-token')
-      .send({ ...event, eventCode: 'JAZZ-2099' });
+      .send({ ...event, [field]: existingCode });
     const updated = await request(app)
       .put('/api/events/event-1')
       .set('Authorization', 'Bearer admin-access-token')
-      .send({ name: 'Updated Jazz Festival', eventCode: 'JAZZ-FINAL' });
+      .send({ name: 'Updated Jazz Festival', [field]: existingCode });
 
-    expect(created.status).toBe(201);
-    expect(updated.status).toBe(200);
-    expect(eventDbMock.queries[0].insert.mock.calls[0][0]).not.toHaveProperty('event_code');
-    expect(eventDbMock.queries[0].insert.mock.calls[0][0]).not.toHaveProperty('eventCode');
-    expect(eventDbMock.queries[1].update).toHaveBeenCalledWith({ name: 'Updated Jazz Festival' });
-    expect(created.body.event.eventCode).toMatch(/^EVT-/);
-    expect(updated.body.event.eventCode).toBe(created.body.event.eventCode);
+    expect(created.status).toBe(400);
+    expect(updated.status).toBe(400);
+    expect(created.body).toEqual({ error: 'Event codes are generated automatically and cannot be supplied or changed.' });
+    expect(updated.body).toEqual(created.body);
+    expect(eventDbMock.from).not.toHaveBeenCalled();
   });
 
   it('allows only Admin users to add an event', async () => {

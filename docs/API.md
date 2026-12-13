@@ -204,7 +204,7 @@ Request:
 }
 ```
 
-The database generates a unique `eventCode` for each new event. The API ignores client-supplied codes.
+The database generates a unique `eventCode` for each new event. Requests that include `eventCode` or `event_code` return `400 Bad Request` because event codes cannot be supplied or changed. A generated-code collision returns `409 Conflict`.
 
 Success: `201 Created`
 
@@ -243,7 +243,7 @@ Request fields are optional:
 }
 ```
 
-Updating an event preserves its original `eventCode`.
+Updating an event preserves its original `eventCode`. Requests that include `eventCode` or `event_code` return `400 Bad Request`.
 
 Success: `200 OK`
 

@@ -159,28 +159,30 @@ begin
   if not found then
     raise exception 'Event not found';
   end if;
-  if v_event.date <= now() then
+  if v_event.date <= clock_timestamp() then
     raise exception 'Cannot book tickets for a past event';
   end if;
   update public.booking_holds
   set status = 'expired'
   where event_id = v_event.id
     and status = 'held'
-    and expires_at <= now();
+    and expires_at <= clock_timestamp();
 
   update public.events
   set available_seats = available_seats - p_quantity
   where id = v_event.id
-    and date > now()
+    and date > clock_timestamp()
     and available_seats - coalesce((
       select sum(quantity)
       from public.booking_holds
       where event_id = v_event.id
         and status = 'held'
-    ), 0) >= p_quantity
-  returning * into v_event;
+    ), 0) >= p_quantity;
 
   if not found then
+    if v_event.date <= clock_timestamp() then
+      raise exception 'Cannot book tickets for a past event';
+    end if;
     raise exception 'Requested quantity exceeds available seats';
   end if;
 
@@ -198,7 +200,7 @@ begin
     v_event.id,
     p_quantity,
     v_event.price * p_quantity,
-    now(),
+    clock_timestamp(),
     'confirmed',
     p_idempotency_key
   )
@@ -252,7 +254,7 @@ begin
   if not found then
     raise exception 'Event not found';
   end if;
-  if v_event.date <= now() then
+  if v_event.date <= clock_timestamp() then
     raise exception 'Cannot hold tickets for a past event';
   end if;
 
@@ -260,11 +262,12 @@ begin
   set status = 'expired'
   where event_id = v_event.id
     and status = 'held'
-    and expires_at <= now();
+    and expires_at <= clock_timestamp();
 
   update public.events
   set available_seats = available_seats
   where id = v_event.id
+    and date > clock_timestamp()
     and available_seats - coalesce((
       select sum(quantity)
       from public.booking_holds
@@ -273,6 +276,9 @@ begin
     ), 0) >= p_quantity;
 
   if not found then
+    if v_event.date <= clock_timestamp() then
+      raise exception 'Cannot hold tickets for a past event';
+    end if;
     raise exception 'Requested quantity exceeds available seats';
   end if;
 
@@ -287,7 +293,7 @@ begin
     v_user_id,
     v_event.id,
     p_quantity,
-    now() + interval '10 minutes',
+    clock_timestamp() + interval '10 minutes',
     'held'
   )
   returning * into v_hold;
@@ -327,29 +333,32 @@ begin
   if v_hold.status <> 'held' then
     raise exception 'Ticket hold is no longer active';
   end if;
-  if v_hold.expires_at <= now() then
-    update public.booking_holds
-    set status = 'expired'
-    where id = v_hold.id;
-    raise exception 'Ticket hold has expired';
-  end if;
-
   select *
   into v_event
   from public.events
   where id = v_hold.event_id
   for update;
 
-  if v_event.date <= now() then
-    raise exception 'Cannot hold tickets for a past event';
+  if v_event.date <= clock_timestamp() then
+    raise exception 'Cannot book tickets for a past event';
+  end if;
+  if v_hold.expires_at <= clock_timestamp() then
+    raise exception 'Ticket hold has expired';
   end if;
   update public.events
   set available_seats = available_seats - v_hold.quantity
   where id = v_event.id
-    and date > now()
+    and date > clock_timestamp()
+    and v_hold.expires_at > clock_timestamp()
     and available_seats >= v_hold.quantity;
 
   if not found then
+    if v_event.date <= clock_timestamp() then
+      raise exception 'Cannot book tickets for a past event';
+    end if;
+    if v_hold.expires_at <= clock_timestamp() then
+      raise exception 'Ticket hold has expired';
+    end if;
     raise exception 'Requested quantity exceeds available seats';
   end if;
 
@@ -366,7 +375,7 @@ begin
     v_event.id,
     v_hold.quantity,
     v_event.price * v_hold.quantity,
-    now(),
+    clock_timestamp(),
     'confirmed'
   )
   returning * into v_booking;
@@ -594,7 +603,11 @@ alter table public.events
 alter table public.events enable row level security;
 
 grant select on public.events to anon, authenticated;
-grant insert, update, delete on public.events to authenticated;
+revoke insert, update on public.events from authenticated;
+grant insert (id, name, venue, category, date, price, available_seats),
+      update (id, name, venue, category, date, price, available_seats)
+  on public.events to authenticated;
+grant delete on public.events to authenticated;
 
 drop policy if exists events_public_read on public.events;
 create policy events_public_read

@@ -1,12 +1,13 @@
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
+import { BookTicketsForm } from '../../src/components/BookTicketsForm'
 import { routes } from '../../src/config/app'
 import { invalidateEventQueries } from '../../src/services/queryCache'
 import { adminUser, makeBooking, makeEvent, regularUser, testApiUrl } from '../fixtures'
 import { makeApiHandlers } from '../mocks/handlers'
 import { server } from '../mocks/server'
-import { renderApp } from '../render'
+import { renderApp, renderWithProviders } from '../render'
 
 it('lets guests filter by event code and prompts sign-in from the matched ticket', async () => {
   invalidateEventQueries()
@@ -52,6 +53,20 @@ it('rejects quantities above inventory and updates seats after booking', async (
   await user.type(quantity, '2')
   await user.click(dialog.getByRole('button', { name: 'Confirm booking' }))
   expect(await screen.findByRole('button', { name: 'Sold Out' })).toBeDisabled()
+})
+
+it('disables confirmation when an event starts while the booking dialog is open', async () => {
+  const event = makeEvent()
+  const startsAt = Date.parse(event.date)
+  const { rerender, user } = renderWithProviders(<BookTicketsForm event={event} now={startsAt - 1} />)
+  await user.click(screen.getByRole('button', { name: 'Book tickets' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Book tickets' }))
+  expect(dialog.getByRole('button', { name: 'Confirm booking' })).toBeEnabled()
+
+  rerender(<BookTicketsForm event={event} now={startsAt} />)
+
+  expect(dialog.getByRole('button', { name: 'Confirm booking' })).toBeDisabled()
+  expect(dialog.getByRole('alert')).toHaveTextContent('This event has already started.')
 })
 
 it('keeps the edit dialog open and shows the API error when saving an event fails', async () => {

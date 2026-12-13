@@ -8,6 +8,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-13: Reject supplied event codes, check the actual event start time after acquiring booking locks, and disable open booking dialogs at the cutoff.
 - 2026-12-13: Made generated event codes read-only, added date-range validation and clearing to event search, and aligned booking cancellation with the current event start time.
 - 2026-12-13: Expanded Manage Events to show event codes and seat availability and to edit event details through a form shared with event creation.
 - 2026-12-13: Aligned the frontend API client and event forms with the backend contract, protected bearer headers, normalized API errors, and added tested admin and ticket-hold services.

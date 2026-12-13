@@ -17,6 +17,7 @@ export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
   const [tickets, setTickets] = useState('1')
   const started = Date.parse(event.date) <= now
   const unavailable = started ? 'Event Started' : event.availableSeats <= 0 ? 'Sold Out' : undefined
+  const bookingError = started ? 'This event has already started.' : error
 
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault()
@@ -63,8 +64,8 @@ export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
           {Number.isSafeInteger(Number(tickets)) && Number(tickets) > 0 && Number(tickets) <= event.availableSeats && (
             <p className="flex justify-between rounded-lg bg-soft p-3 font-semibold"><span>Total</span>{formatPrice(event.price * Number(tickets))}</p>
           )}
-          {error && <ErrorMessage error={error} variant="inline" />}
-          <Button type="submit" loading={pending}>Confirm booking</Button>
+          {bookingError && <ErrorMessage error={bookingError} variant="inline" />}
+          <Button type="submit" disabled={started} loading={pending}>Confirm booking</Button>
         </Form>
       </Dialog>
     </div>
