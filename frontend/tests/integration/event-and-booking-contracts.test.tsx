@@ -29,8 +29,9 @@ it('shows a read-only event code and preserves it when saving other edits', asyn
   await user.type(eventName, name)
   await user.click(editor.getByRole('button', { name: 'Save changes' }))
 
-  const row = await screen.findByRole('row', { name: new RegExp(name) })
-  expect(within(row).getByRole('cell', { name: event.eventCode })).toBeVisible()
+  const title = await screen.findByRole('heading', { name })
+  const card = title.closest('li')
+  expect(card && within(card).getByText(event.eventCode)).toBeVisible()
   expect(update).toHaveBeenCalledOnce()
 })
 

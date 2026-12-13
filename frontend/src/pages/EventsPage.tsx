@@ -53,6 +53,7 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
     if (tab === 'Available' && (event.availableSeats <= 0 || Date.parse(event.date) <= now)) return false
     return matchesEvent(event, filters)
   })
+  const availableCount = [...events.values()].filter((event) => event.availableSeats > 0 && Date.parse(event.date) > now && matchesEvent(event, filters)).length
 
   useEffect(() => {
     if (searchMode) void searchEvents(query)
@@ -68,7 +69,7 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
 
   return (
     <>
-      {!searchMode && <CatalogBanner admin={canManageEvents(user?.role ?? null)} expanded={expanded} controls={drawerId} filterCount={filterCount} onToggle={() => setExpanded(!expanded)} />}
+      {!searchMode && <CatalogBanner admin={canManageEvents(user?.role ?? null)} authenticated={authStatus === 'authenticated'} expanded={expanded} controls={drawerId} filterCount={filterCount} onToggle={() => setExpanded(!expanded)} />}
       <div className={searchMode ? undefined : 'catalog-content'}>
       <PageSection title={searchMode ? 'Search events' : 'Upcoming events'} headingLevel={searchMode ? 1 : 2}>
       {searchMode && <EventSearchForm onSearch={setQuery} />}
@@ -77,7 +78,10 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
           <EventFilterDrawer id={drawerId} open={expanded} filters={filters} count={filterCount} onChange={setFilters} />
           <div className="catalog-toolbar">
             <div role="group" aria-label="Event availability" className="quick-filters">
-              {tabs.slice(0, user ? 3 : 2).map((option) => <button key={option} type="button" aria-pressed={option === tab} onClick={() => setTab(option)}>{option}</button>)}
+              {tabs.slice(0, user ? 3 : 2).map((option) => {
+                const count = option === 'All Events' ? data.events.length : option === 'Available' ? availableCount : previouslyBooked.size
+                return <button key={option} type="button" aria-label={option} aria-pressed={option === tab} onClick={() => setTab(option)}>{option} <span className="filter-tab-count" aria-hidden="true">{count}</span></button>
+              })}
             </div>
             {!busy && !error && <p className="text-caption text-muted" aria-live="polite">{visibleEvents.length} {visibleEvents.length === 1 ? 'event' : 'events'}</p>}
           </div>

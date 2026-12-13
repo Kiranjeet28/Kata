@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { demoAccounts } from '../config/app'
 import type { LoginInput } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 import { Button, ErrorMessage, Form, Input } from './ui'
@@ -38,12 +37,6 @@ export function CredentialsForm({ action, registration = false, onSubmit }: Prop
       <Input label="Password" type="password" name="password" autoComplete={registration ? 'new-password' : 'current-password'} minLength={registration ? 8 : undefined} required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} />
       {error && <ErrorMessage error={error} variant="inline" />}
       <Button type="submit" loading={submitting}>{action}</Button>
-      {!registration && <div className="grid gap-2 border-t border-border pt-4">
-        <p className="text-caption font-semibold text-muted">Quick-fill demo credentials</p>
-        <div className="flex flex-wrap gap-2">
-          {demoAccounts.map(({ label, email, password }) => <Button key={label} variant="outline" size="sm" onClick={() => { setCredentials({ email, password }); setError('') }}>{label}</Button>)}
-        </div>
-      </div>}
     </Form>
   )
 }

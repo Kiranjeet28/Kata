@@ -43,8 +43,8 @@ type ApiResponse = { status?: number; data: unknown }
 type Responder = (request: InternalAxiosRequestConfig) => ApiResponse | Promise<ApiResponse>
 
 const pages = [
-  { path: '/', access: 'public', heading: /find your next experience/i },
-  { path: '/events', access: 'public', heading: /find your next experience/i },
+  { path: '/', access: 'public', heading: /event ticket booking system/i },
+  { path: '/events', access: 'public', heading: /event ticket booking system/i },
   { path: '/login', access: 'public', heading: /^log in$/i },
   { path: '/register', access: 'public', heading: /^register$/i },
   { path: '/events/search', access: 'authenticated', heading: /search events/i },
@@ -312,7 +312,7 @@ describe('administrator navigation and authorization', () => {
     fireEvent.change(screen.getByLabelText(/available seats/i), { target: { value: String(input.availableSeats) } })
     fireEvent.click(editor.getByRole('button', { name: /^add event$/i }))
 
-    expect(await screen.findByRole('row', { name: /evening quartet/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /evening quartet/i })).toBeTruthy()
     expect(location.pathname).toBe('/admin/events')
     expect(requests('post', '/events')).toHaveLength(1)
   })
@@ -326,7 +326,7 @@ describe('administrator navigation and authorization', () => {
     expect(requests('get', '/bookings/me')).toHaveLength(0)
   })
 
-  it('updates an event from the management table using a partial event payload', async () => {
+  it('updates an event from the management cards using a partial event payload', async () => {
     const fallback = fixtures(administrator)
     const revised = { ...event, price: 65 }
     let current = event
@@ -341,14 +341,16 @@ describe('administrator navigation and authorization', () => {
       return fallback(request)
     })
 
-    const table = await screen.findByRole('table', { name: /manage events/i })
-    const row = await within(table).findByRole('row', { name: /late night jazz/i })
+    const eventHeading = await screen.findByRole('heading', { name: /late night jazz/i })
+    const row = eventHeading.closest('li')
+    expect(row).not.toBeNull()
+    if (!row) throw new Error('Expected an event card list item')
     fireEvent.click(within(row).getByRole('button', { name: /edit event/i }))
     const dialog = await screen.findByRole('dialog', { name: /edit event/i })
     fireEvent.change(within(dialog).getByRole('spinbutton', { name: /price/i }), { target: { value: '65' } })
     fireEvent.click(within(dialog).getByRole('button', { name: /save changes/i }))
 
-    expect(await within(table).findByRole('cell', { name: /\b65(?:\.00)?\b/ })).toBeTruthy()
+    expect(await within(row).findByText(/65/)).toBeTruthy()
     expect(requests('put', '/events/' + event.id)).toHaveLength(1)
   })
 })

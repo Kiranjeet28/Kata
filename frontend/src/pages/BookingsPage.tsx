@@ -75,7 +75,7 @@ export default function BookingsPage() {
           columns={[
             { key: 'id', heading: 'Booking', render: (row) => {
               const event = row.event ?? events.get(row.event_id)
-              return <div className="min-w-36"><p className="font-semibold">{event?.name ?? 'Event booking'}</p>{event?.date && <time dateTime={event.date} className="block text-muted">{new Date(event.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>}<p className="break-all text-muted">{row.id}</p></div>
+              return <div className="min-w-36"><p className="font-semibold">{event?.name ?? 'Event booking'}</p>{event?.date && <time dateTime={event.date} className="block text-muted">{new Date(event.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>}</div>
             } },
             { key: 'quantity', heading: 'Tickets' },
             { key: 'total_price', heading: 'Total', render: (row) => formatPrice(row.total_price) },

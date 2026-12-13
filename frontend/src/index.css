@@ -74,6 +74,8 @@
   .ui-button[data-variant="destructive"] { background: var(--color-error); color: var(--color-surface); }
   .ui-button[data-variant="ghost"] { color: var(--color-text); background: transparent; }
   .ui-button[data-variant="ghost"]:hover { background: var(--color-background); }
+  .ui-button[data-variant="primary"] .button-icon, .ui-button[data-variant="primary"] i,
+  .ui-button[data-variant="secondary"] .button-icon, .ui-button[data-variant="secondary"] i { color: white; }
   .ui-button[data-size="sm"] { min-height: 2.375rem; padding-inline: var(--space-sm); }
   .ui-button[data-size="lg"] { min-height: 3.25rem; padding-inline: var(--space-lg); }
   .ui-button[data-size="icon"] { inline-size: 2.75rem; padding: 0; }

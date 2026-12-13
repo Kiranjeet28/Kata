@@ -35,6 +35,14 @@ export default function AuthPage({ registration = false }: { registration?: bool
   return (
     <div className="form-panel rounded-xl border border-border bg-surface p-6">
       <PageSection title={title}>
+        <div className="auth-intro">
+          <p className="auth-kicker"><i className="fa-solid fa-shield-halved" aria-hidden="true" />Automatic account role detection</p>
+          <p className="text-caption text-muted">{registration ? 'Create an account to book tickets and manage your reservations.' : 'Your User or Admin role is detected from your account when you sign in.'}</p>
+        </div>
+        {!registered && <nav className="auth-switch" aria-label="Account access">
+          <RouteLink to={routes.login} aria-current={!registration ? 'page' : undefined}>Log in</RouteLink>
+          <RouteLink to={routes.register} aria-current={registration ? 'page' : undefined}>Register</RouteLink>
+        </nav>}
         {error && !registration && <Feedback kind="error" message={error.message} />}
         {registered ? (
           <>

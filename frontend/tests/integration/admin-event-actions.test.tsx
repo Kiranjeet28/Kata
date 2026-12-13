@@ -11,9 +11,11 @@ const eventUrl = `${testApiUrl}/events/${event.id}`
 
 async function openManagement() {
   const { user } = renderApp({ path: routes.adminEvents, user: adminUser })
-  const table = await screen.findByRole('table', { name: 'Manage events' })
-  const row = await within(table).findByRole('row', { name: new RegExp(event.name) })
-  return { user, row: within(row), table: within(table) }
+  await screen.findByRole('heading', { name: event.name })
+  const title = screen.getByRole('heading', { name: event.name })
+  const card = title.closest('li')
+  if (!card) throw new Error('Expected an event card list item')
+  return { user, row: within(card) }
 }
 
 describe('admin event management', () => {
@@ -21,7 +23,7 @@ describe('admin event management', () => {
     const { row } = await openManagement()
 
     expect(row.getByText(event.eventCode)).toBeVisible()
-    expect(row.getByRole('cell', { name: String(event.availableSeats) })).toBeVisible()
+    expect(row.getByLabelText(`${event.availableSeats} seats left`)).toBeVisible()
     expect(row.getByRole('button', { name: /edit event/i })).toBeEnabled()
     expect(row.getByRole('button', { name: /delete event/i })).toBeEnabled()
     expect(row.getByRole('button', { name: /add seats/i })).toBeEnabled()
@@ -38,7 +40,7 @@ describe('admin event management', () => {
     await user.type(name, 'Evening Jazz Quartet')
     await user.click(screen.getByRole('button', { name: /save changes/i }))
 
-    expect(await screen.findByRole('cell', { name: 'Evening Jazz Quartet' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Evening Jazz Quartet' })).toBeVisible()
   })
 
   it('keeps the event when deletion is dismissed and removes it after confirmation', async () => {
@@ -48,7 +50,7 @@ describe('admin event management', () => {
     const dialog = await screen.findByRole('dialog', { name: /delete event/i })
     await user.keyboard('{Escape}')
     expect(dialog).not.toBeInTheDocument()
-    expect(row.getByRole('cell', { name: event.name })).toBeVisible()
+    expect(row.getByRole('heading', { name: event.name })).toBeVisible()
 
     await user.click(remove)
     const confirmation = await screen.findByRole('dialog', { name: /delete event/i })
@@ -69,7 +71,7 @@ describe('admin event management', () => {
       http.get(`${testApiUrl}/events`, () => HttpResponse.json({ events: [currentEvent] })),
       http.post(`${eventUrl}/add-seats`, addSeats),
     )
-    const { user, row, table } = await openManagement()
+    const { user, row } = await openManagement()
     await user.click(row.getByRole('button', { name: /add seats/i }))
 
     const dialog = within(await screen.findByRole('dialog', { name: /add seats/i }))
@@ -77,7 +79,7 @@ describe('admin event management', () => {
     await user.type(dialog.getByRole('spinbutton', { name: /additional seats/i }), '5')
     await user.click(dialog.getByRole('button', { name: /^add seats$/i }))
 
-    expect(await table.findByRole('cell', { name: '25' })).toBeVisible()
+    expect(await row.findByLabelText('25 seats left')).toBeVisible()
     expect(addSeats).toHaveBeenCalledOnce()
   })
 })

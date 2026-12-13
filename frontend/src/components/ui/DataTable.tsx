@@ -9,7 +9,7 @@ export function DataTable<Row extends { id: string }>({ caption, columns, rows }
 }) {
   return (
     <div className="min-w-0 overflow-x-auto rounded-xl border border-border bg-surface" tabIndex={0} role="group" aria-label={caption + ' table'}>
-      <table className="w-full border-collapse text-left text-caption">
+      <table className="w-full min-w-max border-collapse text-left text-caption">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-border bg-background">
           <tr>

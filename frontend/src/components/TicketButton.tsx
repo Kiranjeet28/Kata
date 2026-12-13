@@ -8,7 +8,7 @@ export function TicketButton({ price, unavailable, guest, onBook }: {
   const title = unavailable ?? (guest ? 'Log in to book' : 'Book tickets')
   const content = (
     <>
-      <span className="ticket-label"><span className="ticket-icon" aria-hidden="true" />{title}</span>
+      <span className="ticket-label"><i className="fa-solid fa-ticket ticket-icon" aria-hidden="true" />{title}</span>
       <span className="ticket-stub" aria-hidden="true">
         <span className="ticket-stub-inner"><span className="ticket-arrow">↗</span><span className="ticket-price">{formatPrice(price)}</span></span>
       </span>

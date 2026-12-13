@@ -8,6 +8,11 @@ import { Button, ConfirmationDialog, Dialog, ErrorMessage, Form, Input } from '.
 
 type Action = 'Edit event' | 'Delete event' | 'Add seats'
 const actions: Action[] = ['Edit event', 'Delete event', 'Add seats']
+const actionIcons: Record<Action, string> = {
+  'Edit event': 'fa-pen-to-square',
+  'Delete event': 'fa-trash-can',
+  'Add seats': 'fa-chair',
+}
 
 export function EventManagementActions({ event, onSuccess }: { event: Event; onSuccess(message: string): void }) {
   const { updateEvent, deleteEvent, addEventSeats } = useEventBookings()
@@ -55,9 +60,12 @@ export function EventManagementActions({ event, onSuccess }: { event: Event; onS
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="admin-event-actions" role="group" aria-label={`Actions for ${event.name}`}>
       {actions.map((item) => (
-        <Button key={item} variant="outline" aria-label={item} aria-haspopup="dialog" onClick={() => { setError(''); setAction(item) }}>{item === 'Add seats' ? '+ Seats' : item}</Button>
+        <Button key={item} size="icon" variant="outline" className="admin-icon-action" data-action={item === 'Delete event' ? 'delete' : item === 'Edit event' ? 'edit' : 'seats'} aria-label={item} title={item} aria-haspopup="dialog" onClick={() => { setError(''); setAction(item) }}>
+          <i className={`fa-solid ${actionIcons[item]}`} aria-hidden="true" />
+          <span className="sr-only">{item}</span>
+        </Button>
       ))}
       <Dialog title="Edit event" open={action === 'Edit event'} closeDisabled={pending} onClose={() => setAction(null)}>
         <EventForm event={event} pending={pending} error={error} submitLabel="Save changes" onSubmit={edit} />

@@ -254,8 +254,9 @@ describe('shared design-system usage', () => {
       }
     }
 
-    for (const name of ['Button', 'Input', 'Card', 'Dialog', 'DataTable']) {
+    for (const name of ['Button', 'Input', 'Card', 'Dialog']) {
       expect(counts.get(name)?.size ?? 0, name + ' should be composed by at least two feature modules').toBeGreaterThanOrEqual(2)
     }
+    expect(counts.get('DataTable')?.size ?? 0, 'DataTable should remain used for tabular booking data').toBeGreaterThanOrEqual(1)
   })
 })
