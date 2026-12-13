@@ -1,0 +1,65 @@
+
+Before writing any code, creating files, or executing any operation, **read `Agent.md` in full first** and strictly follow every rule defined in `Agent.md` (including keeping `Agent.md` in context, editing only files present in context, never running scripts or commands without explicit approval, checking test readiness first, updating `CHANGELOG.md` for feature changes, and following backend/frontend rules).
+
+Once you have read `Agent.md`, act as a senior frontend engineer and write the **RED Phase** test suite first (failing tests written before implementation) covering all 11 areas below, aligned with `docs/api.md` (asking me to add `docs/api.md` or any missing files to context if not in context, per `Agent.md` Rule 1):
+
+1. **Component-Based Architecture:** Reusable UI and feature components created once and composed cleanly without duplicating markup or logic.
+2. **Application Routes:** Centralized route definitions and router wiring for the frontend application.
+3. **Public and Protected Routes:** Unauthenticated access to public routes and route guards redirecting or blocking unauthenticated users on protected routes.
+4. **Admin-Only Routes:** Role-based route guards allowing `ADMIN` users while blocking non-admin (`USER` / guest) users.
+5. **TypeScript Interfaces and Types:** Strongly typed domain models, DTOs/payloads, roles, statuses, and API error types.
+6. **Authentication State Management:** Login, logout, JWT session/token state, current user state, and auth status via global state/Context.
+7. **Event and Booking State Management:** Fetching/caching/updating events and creating/listing/cancelling bookings cleanly across local and global state.
+8. **Separate API Services from UI Components:** Service-layer functions (`services/`) using Axios with environment-configured base URLs (no hardcoded production URLs), JWT interceptors, and response caching, kept decoupled from UI components.
+9. **Reusable Utility Functions:** Pure, shared helper functions (formatting, role/permission checks, error normalization, etc.).
+10. **Constants and Configuration Files:** Centralized app configuration keys, storage keys, HTTP status codes, route paths, and role permission maps.
+11. **Error-Handling Architecture:** React Error Boundary, fallback error UI, and normalized API error handling across services and components.
+
+### Strict Phase Rules
+- Execute **only the RED Phase** (failing unit/integration tests covering items 1–11) now.
+- Do **not** implement the production code or run test scripts/commands without my explicit approval (`Agent.md` Rule 2), and pause so we can proceed to the **GREEN Phase** next.
+
+Start by confirming `Agent.md` has been read and checking which files (`Agent.md`, `docs/api.md`, existing frontend files, and test setup) you need in context before writing the RED Phase tests.
+
+3:04 AM
+I read the repository instructions you pasted in full. The on-disk Agent.md isn’t in the supplied context, so I can’t confirm that I’ve read it. Please add the full file first.
+
+To check test readiness and draft the RED suite, I’ll also need these files in context:
+
+docs/api.md for endpoints, payloads, roles, statuses, and error responses.
+frontend/package.json, the frontend TypeScript config, and any workspace-level package configuration that defines frontend test or type-check scripts.
+The test runner config, setup files, existing tests, and any test environment templates or mocks. Please omit secrets.
+The frontend entry point and existing files for routes, shared components, auth, events, bookings, API services, types, utilities, configuration, and error handling. A frontend file tree will help identify the relevant files.
+No files were changed and no shell or test commands ran. Once the files are in context, I’ll check test readiness before writing any tests.
+
+3:04 AM
+Do not require me to manually attach files or add them to the context window.
+Access and inspect any relevant files, including frontend, backend, database, documentation, configuration, and testing files.
+Whenever I request a feature, implementation, test, or modification, independently identify the required files and dependencies.
+3:06 AM
+I read the on-disk AGENTS.md in full and inspected docs/API.md, the frontend entry points, and the test configuration. No file attachments are needed.
+
+The frontend has no test script, test runner, or DOM test environment. Its source is the Vite starter, and the existing Jest scripts are scoped to the backend. I haven’t written tests, changed production code, or run any project commands.
+
+May I add a frontend-only test setup with Vitest, React Testing Library, and jsdom as part of the RED phase? That would let me write the suite for all 11 areas using mocked API responses. Dependency installation and test execution would still require your explicit approval.
+
+3:07 AM
+
+Before writing any code, creating files, or executing any operation, **read `Ag…
+4:59 AM
+I read the current AGENTS.md in full and checked the API contract, frontend, and test setup. Vitest, jsdom, React Testing Library, and MSW are configured and installed.
+
+I added four RED integration tests covering event details in Manage Events, editing, confirmed deletion, and the separate Add Seats flow. Their failures are unverified. I ran no project commands and changed no production code or changelog entries.
+
+Three requested behaviors need a contract decision. The database generates event codes, search accepts one exact date, and booking history returns event IDs without the historical event details needed to display them and disable cancellation after an event starts. Should I extend the backend and docs/API.md for those requirements, or keep the work frontend-only and adapt to the current contract?
+
+I found the assessment PDF in Downloads under the same name without (1). No reattachment is needed. May I run pdftotext to compare that copy with the request, and npm test -- tests/integration/admin-event-actions.test.tsx from frontend/ to verify the initial RED cases?
+
+
+Edited admin-event-actions.test.tsx
++83
+-0
+5:01 AM
+
+
+

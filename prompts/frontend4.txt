@@ -1,0 +1,48 @@
+
+Build a modern, single-page React and Tailwind CSS frontend application for an Event Ticket Booking System based on the Incubyte TDD Kata specification.
+
+1. Visual Theme & Layout
+Color Palette: Use a calm green-and-white palette (#F6F8F6 and #F6F7F4 light surfaces, #FFFFFF cards, #4A6B5D and #375247 muted sage greens, #E6EFEA soft green pills/highlights, #DCE4DF / #DCE7E1 borders, #1E2923 dark ink text, and a small terracotta #D97742 indicator dot).
+Grounded Cards: Keep event cards and booking cards steady and grounded without 3D tilt or floating movement.
+Full-Width Header & Banner:
+Top navigation bar displaying the title Event Ticket Booking System, context-aware navigation links, and Login / Register / Logout controls.
+Full-width sage green (#4A6B5D) banner introducing the system, how users can browse, search/filter, book tickets, and manage reservations, along with quick action buttons (Search & Filter Events and, for admins, Manage Events).
+2. Automatic Role Detection (No Manual Role Switcher Tabs)
+Do not include manual Guest / User / Admin switcher tabs in the UI.
+Automatically determine the role from authentication state:
+Unauthenticated (Guest): Can view upcoming events and search/filter them; clicking a booking action prompts sign-in.
+Logged-in User (role === 'user'): Navigation shows Events and My Bookings only.
+Logged-in Admin (role === 'admin'): Navigation shows Events and Manage Events (plus the Manage Events banner button).
+Include Login and Register forms with automatic role detection upon sign-in/registration, plus quick-fill sample User and Admin credentials for easy testing.
+3. Events View, Filtering & Ticket-Shaped Flip Button
+Collapsible Search & Filter Drawer: Toggle open/closed via a Search & Filter Events button showing active filter count and a reset control. Support filtering by:
+Search query (event name, venue, or event code)
+Category (All, Concert, Conference, Sports, Theatre)
+Date range (From Date, To Date)
+Price range (Min Price, Max Price)
+Quick Filter Tabs: Provide tabs above the event grid for All Events, Available (upcoming with seats > 0), and Previously Booked (when logged in).
+Event Cards & Flipping Ticket Button: Display event photography, category badge, unique eventCode, name, venue, formatted date/time, available seat count, ticket price, and a perforated ticket-shaped button with side punch notches, a dashed perforation line, and a stub that flips on hover to show the ticket price first before booking.
+Disable the booking button when an event is Sold Out (seatsAvailable <= 0) or has already started (dateTime <= now).
+4. Booking & Cancellation Workflows (Business Rules)
+Book Modal: Allow selecting a whole number of tickets (>= 1 and <= seatsAvailable). Reject invalid counts or past events with a clear error message without changing available seats. On confirmation, decrement seatsAvailable and create a booking record containing id, userId, userName, eventId, eventCode, eventName, venue, category, eventDateTime, tickets, unitPrice, totalPrice, bookedAt, and status: 'confirmed'.
+My Bookings View: Filterable by all, confirmed, and cancelled. Allow cancelling a confirmed booking only by the user who made it, only before the event starts, and only once—marking status as cancelled and returning the tickets to seatsAvailable.
+5. Admin Event Management
+Provide modals/forms to Add Event, Edit Event, Add Seats (+ Seats), and Delete Event.
+Enforce unique eventCode across all events on both creation and update, rejecting duplicate codes with a clear validation message.
+5:16 AM
+Built the responsive React and Tailwind app with a sage-green event catalog, collapsible filters, and ticket-shaped booking buttons. Sign-in determines which navigation and actions appear for guests, users, and admins.
+
+Users can book available seats, filter their booking history, and cancel eligible reservations before an event starts. Admins can add and edit events, add seats, and delete events. The database generates unique event codes, and the admin form displays them read-only. Events with bookings or ticket holds return a conflict when deleted.
+
+Verified 143 frontend tests, 53 backend tests, and 11 browser tests, including the accessibility scan. The production build, type checks, and lint passed. Paused at the Green phase for review.
+
+Live Supabase verification remains pending. The setup guide covers applying the booking snapshot schema and configuring the quick-fill accounts. The event cards use a four-panel editorial photo sheet generated with ImageGen for concert, conference, sports, and theatre.
+
+
+
+Event Ticket Booking System
+Website
+5:37 AM
+
+
+

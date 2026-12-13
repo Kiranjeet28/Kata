@@ -1,0 +1,73 @@
+
+Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow every frontend, API, and general maintenance rule in `Agent.md` (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior frontend & API-integration engineer and build the **API client, authentication/JWT layer, domain services, error handling, and service test suite** covering all **15 requirements** below, strictly aligned with `docs/api.md` and the existing backend contract:
+
+1. **Create a Centralized API Client:** Build a single reusable Axios client in `services/` decoupled from UI components, supporting SOLID principles, request deduplication, and client-side response caching (with cache keys, TTL, and invalidation where appropriate).
+2. **Configure the API Base URL:** Read the base URL from an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`)—never hardcode or guess production URLs.
+3. **Configure Request and Response Handling:** Implement clean Axios request and response interceptors for headers, payload/response normalization, caching integration, and error routing.
+4. **Implement JWT Token Handling:** Implement JWT token storage/retrieval, expiry checks, and token refresh/clearing according to the exact existing backend authentication contract in `docs/api.md`.
+5. **Attach Authentication Tokens to Protected Requests:** Automatically attach `Authorization: Bearer <token>` on protected requests via the request interceptor while leaving public endpoints clean.
+6. **Handle Unauthorized Requests (`401`):** Detect expired, missing, or invalid token responses (`401`), attempt token refresh if supported by `docs/api.md` or clear session state/redirect cleanly without infinite loops.
+7. **Handle Forbidden Requests (`403`):** Handle role/permission denials (`403`) cleanly with clear, non-leaking error messaging for unauthorized `USER` vs. `ADMIN` actions.
+8. **Handle Network Errors:** Catch offline, timeout, connection-refused, or aborted request errors and normalize them into a predictable error structure.
+9. **Handle Server Errors (`5xx`):** Handle `500`, `502`, `503`, `504`, and unexpected backend failures gracefully with normalized error messages and safe fallback behavior.
+10. **Create Authentication API Services:** Implement login, register/logout, current user (`getCurrentUser`), and refresh/token endpoints in `services/` matching `docs/api.md`.
+11. **Create Event API Services:** Implement event listing, filtering/details, and CRUD/management endpoints in `services/` matching `docs/api.md`.
+12. **Create Booking API Services:** Implement booking creation, user booking history/retrieval, and booking cancellation/updates in `services/` matching `docs/api.md`.
+13. **Create Admin API Services:** Implement Admin-specific endpoints (event administration, booking management/oversight, user/admin operations as defined in `docs/api.md`).
+14. **Test API Services Using Mocked Responses:** Write unit/integration tests for the Axios client, interceptors, JWT handling, caching, error handlers (`401`, `403`, `5xx`, network errors), and all service modules using mocked responses / MSW aligned with `docs/api.md`.
+15. **Verify Integration with the Existing Backend:** Cross-check every endpoint path, HTTP method, query/body field (required vs. optional), auth header, role check, and status code against `docs/api.md` and the backend implementation (asking me to add `Agent.md`, `docs/api.md`, or any needed files to context first per `Agent.md` Rule 1, and never running commands without approval per Rule 2).
+
+Follow the **Red -> Green -> Pause for Refactor** TDD workflow defined in `Agent.md`: write failing tests first (Red), implement the minimal passing services/client (Green), and pause after the Green phase so I can handle refactoring on my side.
+
+4:43 AM
+I reread AGENTS.md completely. docs/API.md, the existing frontend API client and services, the MSW setup, and CHANGELOG.md are already in context. The last verified baseline was 111 Vitest tests and 11 Playwright tests passing.
+
+Please add the backend auth, event, and booking routes and their corresponding controllers, validators, and auth/role middleware to context, or authorize me to read those files directly in VS Code. I need them to verify the methods, payloads, permissions, and status codes before writing the RED tests.
+
+The API document currently describes access-token login, event listing and search, and personal booking management. I’ll check the backend for refresh, server-side logout, event-by-ID retrieval, and cross-account booking oversight before defining tests for those operations.
+
+Please also confirm I may create an admin service and service test files as needed, and run the RED and GREEN checks. No files were edited and no shell commands were run.
+
+4:44 AM
+YES 
+
+4:44 AM
+I’ll compare the backend routes, validators, and controllers with docs/API.md first. Then I’ll write and run the RED service tests against the confirmed contract.
+
+
+Read files, ran commands
+The backend requires availableSeats and one of four category values when creating an event. It also returns eventCode and seat counts, which the API examples omit. I’ll capture those differences in the RED tests and align the frontend and docs with the running contract. I found no routes for token refresh, server-side logout, event-by-ID lookup, or cross-account booking management.
+
+
+Edited a file, ran commands
+RED confirmed 18 gaps, including bearer headers on public requests, raw error details, and missing admin and hold services. I’ll keep login and role changes tied to the backend responses and make logout clear the local session and its private caches.
+
+
+Edited files, ran commands
+You've hit your usage limit. Upgrade your plan to continue, or try again later.
+
+Edited 24 files
++804
+-72
+frontend/tests/integration/service-contract.test.ts
+frontend/tests/integration/
+service-contract.test.ts
++349
+-0
+frontend/src/config/app.ts
+frontend/src/config/
+app.ts
++9
+-0
+frontend/src/services/client.ts
+frontend/src/services/
+client.ts
++78
+-0
+
+Show 21 more files
+
+
+

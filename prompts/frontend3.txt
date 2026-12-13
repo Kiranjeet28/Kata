@@ -1,0 +1,47 @@
+
+remove the speed counter from it and make tie simple 
+
+7:32 AM
+Removed the animated speed counter. Available seats now display as a simple static count. I also limited the colored dot styling to the dot itself, which prevents it from affecting the number label.
+
+Lint and production build pass. Updated EventCard.tsx and catalog.css.
+
+7:33 AM
+https://kata-cyan.vercel.app/ add it in the backend allow 
+
+7:42 AM
+Added https://kata-cyan.vercel.app to the backend CORS allowlist, alongside the localhost development origins. The backend build passes.
+
+If Render already has a CORS_ORIGINS environment variable set, add the Vercel URL to that value too; otherwise the new default applies. Backend lint currently fails because ESLint cannot parse TypeScript files.
+
+7:43 AM
+
+client:934 [vite] connecting... client:1043 [vite] connected. react-dom_client.…
+7:48 AM
+Fixed the local Vite proxy by enabling changeOrigin in vite.config.ts. The proxy now reaches the Render backend correctly: /api/events returned HTTP 200, and the frontend production build passes.
+
+7:50 AM
+WHY render show 404 error Failed to load resource: the server responded with a status of 404 ()
+
+7:51 AM
+The Render service is an API, so its root URL (https://kata-mo59.onrender.com/) returns 404 because there’s no webpage at /. I checked that https://kata-mo59.onrender.com/api/events returns 200.
+
+There’s a separate issue: https://kata-cyan.vercel.app/api/events currently returns 404. Set the Vercel environment variable VITE_API_BASE_URL to https://kata-mo59.onrender.com/api, then redeploy the frontend.
+
+7:52 AM
+a1Failed to load resource: the server responded with a status of 404 ()
+kata-mo59.onrender.com/events:1  Failed to load resource: the server responded with a status of 404 () still this 
+
+7:56 AM
+The frontend was requesting /events, but the backend route is /api/events. I updated app.ts to add /api when the configured API URL omits it. The build passes.
+
+Redeploy the frontend on Vercel for the fix to reach the live site, then refresh it.
+
+
+Edited app.ts
++5
+-1
+7:57 AM
+
+
+
