@@ -5,7 +5,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="page-shell flex flex-col gap-3 py-4 text-caption text-muted sm:flex-row sm:items-center sm:justify-between">
-        <span>Kata Tickets</span>
+        <span>Event Ticket Booking System</span>
         <nav aria-label="Footer navigation">
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             <li><RouteLink to={routes.home}>Home</RouteLink></li>

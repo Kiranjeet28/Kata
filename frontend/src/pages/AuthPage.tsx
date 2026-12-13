@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { getReturnPath, navigate } from '../routes/navigation'
 import { RouteLink } from '../routes/RouteLink'
 import type { LoginInput } from '../types/api'
+import { normalizeApiError } from '../utils/errors'
 
 export default function AuthPage({ registration = false }: { registration?: boolean }) {
   const { login, register, error } = useAuth()
@@ -14,13 +15,20 @@ export default function AuthPage({ registration = false }: { registration?: bool
   const title = registration ? 'Register' : 'Log in'
 
   async function submit(input: LoginInput) {
+    const next = getReturnPath() ?? routes.events
     if (registration) {
       await register(input)
-      setRegistered(true)
-      return
+      try {
+        await login(input)
+      } catch (failure) {
+        const issue = normalizeApiError(failure)
+        if (issue.status !== 401 && issue.status !== 400 && issue.status !== 403) throw failure
+        setRegistered(true)
+        return
+      }
+    } else {
+      await login(input)
     }
-    const next = getReturnPath() ?? routes.events
-    await login(input)
     navigate(next, true)
   }
 

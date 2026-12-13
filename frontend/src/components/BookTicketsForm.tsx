@@ -1,23 +1,37 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useEventBookings } from '../context/eventBookingState'
+import type { Event } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
+import { formatPrice } from '../utils/format'
+import { TicketButton } from './TicketButton'
 import { Button, Dialog, ErrorMessage, Form, Input, SuccessNotification } from './ui'
 
-export function BookTicketsForm({ eventId, eventName }: { eventId: string; eventName: string }) {
+export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
   const { createBooking } = useEventBookings()
   const retry = useRef<{ quantity: number; key: string } | null>(null)
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
+  const [tickets, setTickets] = useState('1')
+  const started = Date.parse(event.date) <= now
+  const unavailable = started ? 'Event Started' : event.availableSeats <= 0 ? 'Sold Out' : undefined
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault()
     if (pending) return
-    const quantity = Number(new FormData(event.currentTarget).get('quantity'))
+    const quantity = Number(tickets)
     if (!Number.isSafeInteger(quantity) || quantity < 1) {
       setError('Enter a whole number of tickets greater than zero.')
+      return
+    }
+    if (Date.parse(event.date) <= Date.now()) {
+      setError('This event has already started.')
+      return
+    }
+    if (quantity > event.availableSeats && retry.current?.quantity !== quantity) {
+      setError(`There ${event.availableSeats === 1 ? 'is only 1 seat' : `are only ${event.availableSeats} seats`} available.`)
       return
     }
 
@@ -25,7 +39,7 @@ export function BookTicketsForm({ eventId, eventName }: { eventId: string; event
     setError('')
     try {
       if (retry.current?.quantity !== quantity) retry.current = { quantity, key: crypto.randomUUID() }
-      await createBooking({ eventId, quantity }, retry.current.key)
+      await createBooking({ eventId: event.id, quantity }, retry.current.key)
       retry.current = null
       setConfirmed(true)
       setOpen(false)
@@ -40,12 +54,15 @@ export function BookTicketsForm({ eventId, eventName }: { eventId: string; event
 
   return (
     <div className="space-y-3">
-      <Button aria-haspopup="dialog" onClick={() => { setError(''); setConfirmed(false); setOpen(true) }}>Book tickets</Button>
+      <TicketButton price={event.price} unavailable={unavailable} onBook={() => { setError(''); setConfirmed(false); setTickets('1'); setOpen(true) }} />
       {confirmed && <SuccessNotification message="Booking confirmed." onDismiss={() => setConfirmed(false)} />}
       <Dialog title="Book tickets" open={open} closeDisabled={pending} onClose={() => setOpen(false)}>
-        <Form pending={pending} onSubmit={submit}>
-          <p>{eventName}</p>
-          <Input label="Tickets" name="quantity" type="number" min={1} step={1} required defaultValue={1} />
+        <Form pending={pending} onSubmit={submit} noValidate>
+          <div><p className="font-semibold">{event.name}</p><p className="text-caption text-muted">{formatPrice(event.price)} per ticket · {event.availableSeats} available</p></div>
+          <Input label="Tickets" name="quantity" type="number" min={1} max={event.availableSeats} step={1} required value={tickets} onChange={(change) => setTickets(change.target.value)} />
+          {Number.isSafeInteger(Number(tickets)) && Number(tickets) > 0 && Number(tickets) <= event.availableSeats && (
+            <p className="flex justify-between rounded-lg bg-soft p-3 font-semibold"><span>Total</span>{formatPrice(event.price * Number(tickets))}</p>
+          )}
           {error && <ErrorMessage error={error} variant="inline" />}
           <Button type="submit" loading={pending}>Confirm booking</Button>
         </Form>

@@ -46,6 +46,7 @@ export function EventForm({ event, pending, error, submitLabel, onSubmit }: {
   return (
     <Form pending={pending} onSubmit={submit}>
       <Input label="Event name" name="name" defaultValue={event?.name} required />
+      {event && <Input label="Event code" value={event.eventCode} readOnly />}
       <Input label="Venue" name="venue" defaultValue={event?.venue} required />
       <Select label="Category" name="category" options={eventCategoryOptions} placeholder="Choose a category" defaultValue={event?.category} required />
       <Input label="Date and time" name="date" type="datetime-local" defaultValue={localDate} required />

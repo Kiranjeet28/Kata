@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import type { ReactNode } from 'react'
 import * as bookingsApi from '../services/bookings'
 import * as adminApi from '../services/admin'
@@ -11,10 +11,14 @@ export function EventBookingProvider({ children }: { children: ReactNode }) {
   const { state: catalog, load: loadCatalog, update: updateCatalog } = useResource<EventList>({ events: [] })
   const { state: search, load: loadSearch, update: updateSearch } = useResource<EventList>({ events: [] })
   const { state: bookings, load: loadBookingList, update: updateBookings } = useResource<Booking[]>([])
+  const lastSearch = useRef<EventQuery | null>(null)
 
   const loadEvents = useCallback((refresh = false) => loadCatalog(() => eventsApi.listEvents({}, refresh)), [loadCatalog])
   const searchEvents = useCallback(
-    (query: EventQuery, refresh = false) => loadSearch(() => eventsApi.searchEvents(query, refresh)),
+    (query: EventQuery, refresh = false) => {
+      lastSearch.current = query
+      return loadSearch(() => eventsApi.searchEvents(query, refresh))
+    },
     [loadSearch],
   )
   const loadBookings = useCallback(() => loadBookingList(bookingsApi.listBookings), [loadBookingList])
@@ -53,12 +57,16 @@ export function EventBookingProvider({ children }: { children: ReactNode }) {
   async function createBooking(input: CreateBookingInput, idempotencyKey?: string) {
     const booking = await bookingsApi.createBooking(input, idempotencyKey)
     updateBookings((list) => [booking, ...list.filter((item) => item.id !== booking.id)])
+    void loadEvents()
+    if (lastSearch.current) void searchEvents(lastSearch.current)
     return booking
   }
 
   async function cancelBooking(id: string) {
     const booking = await bookingsApi.cancelBooking(id)
     updateBookings((list) => list.map((item) => item.id === id ? booking : item))
+    void loadEvents()
+    if (lastSearch.current) void searchEvents(lastSearch.current)
     return booking
   }
 

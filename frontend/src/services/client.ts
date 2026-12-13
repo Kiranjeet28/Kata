@@ -6,7 +6,7 @@ import { normalizeApiError } from '../utils/errors'
 import { activeToken, readToken, writeToken } from './session'
 
 export type ApiRequestOptions = AxiosRequestConfig & { requiresSession?: boolean }
-export const authenticatedRequest = { requiresSession: true } satisfies ApiRequestOptions
+export const authenticatedRequest: ApiRequestOptions = { requiresSession: true }
 
 export const api = axios.create({
   baseURL: apiBaseUrl,

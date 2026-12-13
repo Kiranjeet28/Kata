@@ -43,17 +43,17 @@ test('a regular user cannot see admin navigation or enter a direct admin URL', a
   await page.goto('/admin/events')
 
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Manage Events', exact: true })).toHaveCount(0)
 })
 
-test('an admin can reach event management through the admin dashboard', async ({ page }) => {
+test('an admin can reach event management through the main navigation', async ({ page }) => {
   await mockApi(page, { user: adminUser })
   await page.goto('/events')
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Admin', exact: true }).click()
-  await page.getByRole('link', { name: 'Manage events' }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Manage Events', exact: true }).click()
 
   await expect(page.getByRole('table', { name: 'Manage events' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Create event' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add Event' }).click()
+  await expect(page.getByRole('dialog', { name: 'Add Event' })).toBeVisible()
 })
 
 test('a failed catalog request shows its error and recovers on retry', async ({ page }) => {

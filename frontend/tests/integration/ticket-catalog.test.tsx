@@ -1,12 +1,15 @@
 import { screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
 import { routes } from '../../src/config/app'
-import { adminUser, makeBooking, makeEvent, regularUser } from '../fixtures'
+import { invalidateEventQueries } from '../../src/services/queryCache'
+import { adminUser, makeBooking, makeEvent, regularUser, testApiUrl } from '../fixtures'
 import { makeApiHandlers } from '../mocks/handlers'
 import { server } from '../mocks/server'
 import { renderApp } from '../render'
 
 it('lets guests filter by event code and prompts sign-in from the matched ticket', async () => {
+  invalidateEventQueries()
   const event = makeEvent()
   server.use(...makeApiHandlers({ events: [event, makeEvent({ id: 'second', eventCode: 'OTHER', name: 'Other event' })] }))
   const { user } = renderApp({ path: routes.events })
@@ -26,6 +29,7 @@ it('shows the correct navigation for an admin and filters a user’s previously 
   expect(within(nav).queryByRole('link', { name: /my bookings/i })).not.toBeInTheDocument()
   unmount()
 
+  invalidateEventQueries()
   server.use(...makeApiHandlers({ events: [makeEvent(), makeEvent({ id: 'second', name: 'Other event' })], bookings: [makeBooking()] }))
   const { user } = renderApp({ path: routes.events, user: regularUser })
   await user.click(await screen.findByRole('button', { name: 'Previously Booked' }))
@@ -34,6 +38,7 @@ it('shows the correct navigation for an admin and filters a user’s previously 
 })
 
 it('rejects quantities above inventory and updates seats after booking', async () => {
+  invalidateEventQueries()
   server.use(...makeApiHandlers({ events: [makeEvent({ availableSeats: 2 })] }))
   const { user } = renderApp({ path: routes.events, user: regularUser })
   await user.click(await screen.findByRole('button', { name: 'Book tickets' }))
@@ -47,4 +52,21 @@ it('rejects quantities above inventory and updates seats after booking', async (
   await user.type(quantity, '2')
   await user.click(dialog.getByRole('button', { name: 'Confirm booking' }))
   expect(await screen.findByRole('button', { name: 'Sold Out' })).toBeDisabled()
+})
+
+it('keeps the edit dialog open and shows the API error when saving an event fails', async () => {
+  invalidateEventQueries()
+  const event = makeEvent()
+  server.use(http.put(`${testApiUrl}/events/${event.id}`, async ({ request }) => {
+    expect(await request.json()).toEqual({ name: 'Updated event' })
+    return HttpResponse.json({ error: 'Unable to save the event' }, { status: 500 })
+  }))
+  const { user } = renderApp({ path: routes.adminEvents, user: adminUser })
+  await user.click(await screen.findByRole('button', { name: 'Edit event' }))
+  const editor = within(await screen.findByRole('dialog', { name: 'Edit event' }))
+  const name = editor.getByRole('textbox', { name: 'Event name' })
+  await user.clear(name)
+  await user.type(name, 'Updated event')
+  await user.click(editor.getByRole('button', { name: 'Save changes' }))
+  expect(await editor.findByRole('alert')).toHaveTextContent('The service is temporarily unavailable. Please try again.')
 })

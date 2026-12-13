@@ -41,6 +41,8 @@ export interface EventQuery {
   venue?: string
   category?: EventCategory
   date?: string
+  startDate?: string
+  endDate?: string
   minPrice?: number
   maxPrice?: number
   page?: number
@@ -69,6 +71,9 @@ export interface Booking {
   total_price: number
   booking_date: string
   status: BookingStatus
+  userName?: string
+  event?: Pick<Event, 'name' | 'date'> & Partial<Pick<Event, 'eventCode' | 'venue' | 'category'>>
+  currentEventDateTime?: string
 }
 
 export interface CreateBookingInput {

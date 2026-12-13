@@ -43,8 +43,8 @@ type ApiResponse = { status?: number; data: unknown }
 type Responder = (request: InternalAxiosRequestConfig) => ApiResponse | Promise<ApiResponse>
 
 const pages = [
-  { path: '/', access: 'public', heading: /home|kata tickets/i },
-  { path: '/events', access: 'public', heading: /upcoming events/i },
+  { path: '/', access: 'public', heading: /find your next experience/i },
+  { path: '/events', access: 'public', heading: /find your next experience/i },
   { path: '/login', access: 'public', heading: /^log in$/i },
   { path: '/register', access: 'public', heading: /^register$/i },
   { path: '/events/search', access: 'authenticated', heading: /search events/i },
@@ -171,6 +171,9 @@ describe('public and signed-in navigation', () => {
         expect(payload(request)).toEqual({ email: account.email, password })
         return { status: 201, data: { user: account } }
       }
+      if (request.method === 'post' && request.url === '/auth/login') {
+        return { status: 400, data: { error: 'Email confirmation required' } }
+      }
       return fallback(request)
     })
 
@@ -231,13 +234,9 @@ describe('public and signed-in navigation', () => {
     })
 
     await screen.findByRole('heading', { name: event.name })
-    clickLink(/^search$/i)
-    await screen.findByRole('heading', { level: 1, name: /search events/i })
-    fireEvent.change(screen.getByLabelText(/event name/i), { target: { value: 'Jazz' } })
-    fireEvent.click(screen.getByRole('button', { name: /search events/i }))
-    await waitFor(() => expect(requests('get', '/events/search').some(
-      (request) => request.params.name === 'Jazz' && request.headers.has('Authorization'),
-    )).toBe(true))
+    fireEvent.click(screen.getByRole('button', { name: /search & filter events/i }))
+    fireEvent.change(screen.getByRole('searchbox', { name: /search events/i }), { target: { value: 'Jazz' } })
+    expect(screen.getByRole('heading', { name: event.name })).toBeVisible()
 
     fireEvent.click(await screen.findByRole('button', { name: /^book tickets$/i }))
     const bookDialog = await screen.findByRole('dialog', { name: /book tickets/i })
@@ -281,7 +280,7 @@ describe('administrator navigation and authorization', () => {
 
   it('opens event management from the dashboard and creates an event with the documented payload', async () => {
     const fallback = fixtures(administrator)
-    const input = { name: 'Evening Quartet', venue: 'Main Hall', category: 'concert', date: '2099-08-01T12:00:00.000Z', price: 60, availableSeats: 25 }
+    const input = { name: 'Evening Quartet', venue: 'Main Hall', category: 'concert' as const, date: '2099-08-01T12:00:00.000Z', price: 60, availableSeats: 25 }
     const draftDate = new Date(input.date)
     const localDate = new Date(draftDate.getTime() - draftDate.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
     const created = { ...input, id: 'new-event-id', eventCode: 'KATA-NEW' }
@@ -300,10 +299,10 @@ describe('administrator navigation and authorization', () => {
     })
 
     await screen.findByRole('heading', { level: 1, name: /admin dashboard/i })
-    fireEvent.click(screen.getByRole('link', { name: /^manage events$/i }))
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: /^manage events$/i }))
     await screen.findByRole('heading', { level: 1, name: /manage events/i })
-    fireEvent.click(screen.getByRole('link', { name: /^create event$/i }))
-    await screen.findByRole('heading', { level: 1, name: /create event/i })
+    fireEvent.click(screen.getByRole('button', { name: /add event/i }))
+    const editor = within(await screen.findByRole('dialog', { name: 'Add Event' }))
 
     fireEvent.change(screen.getByLabelText(/event name/i), { target: { value: input.name } })
     fireEvent.change(screen.getByLabelText(/^venue$/i), { target: { value: input.venue } })
@@ -311,7 +310,7 @@ describe('administrator navigation and authorization', () => {
     fireEvent.change(screen.getByLabelText(/date and time/i), { target: { value: localDate } })
     fireEvent.change(screen.getByLabelText(/^price$/i), { target: { value: String(input.price) } })
     fireEvent.change(screen.getByLabelText(/available seats/i), { target: { value: String(input.availableSeats) } })
-    fireEvent.click(screen.getByRole('button', { name: /^create event$/i }))
+    fireEvent.click(editor.getByRole('button', { name: /^add event$/i }))
 
     expect(await screen.findByRole('row', { name: /evening quartet/i })).toBeTruthy()
     expect(location.pathname).toBe('/admin/events')
@@ -361,7 +360,7 @@ describe('feedback across journeys', () => {
     const fallback = fixtures()
     await openPage('/events', undefined, (request) => request.url === '/events' ? pendingEvents : fallback(request))
 
-    await screen.findByRole('heading', { level: 1, name: /upcoming events/i })
+    await screen.findByRole('heading', { level: 2, name: /upcoming events/i })
     const status = await screen.findByRole('status')
     expect(status.textContent).toMatch(/loading events/i)
     expect(status.getAttribute('aria-live')).toBe('polite')

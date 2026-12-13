@@ -6,6 +6,10 @@ export const eventCacheTtlMs = 60_000
 export const bookingCacheTtlMs = 30_000
 export const apiTimeoutMs = 15_000
 export const eventCategoryOptions = eventCategories.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))
+export const demoAccounts = [
+  { label: 'Sample User', email: import.meta.env.VITE_DEMO_USER_EMAIL || 'user@example.test', password: import.meta.env.VITE_DEMO_USER_PASSWORD || 'demo-password' },
+  { label: 'Sample Admin', email: import.meta.env.VITE_DEMO_ADMIN_EMAIL || 'admin@example.test', password: import.meta.env.VITE_DEMO_ADMIN_PASSWORD || 'demo-password' },
+]
 
 export const routes = {
   home: '/',

@@ -57,7 +57,7 @@ export function EventManagementActions({ event, onSuccess }: { event: Event; onS
   return (
     <div className="flex flex-wrap gap-2">
       {actions.map((item) => (
-        <Button key={item} variant="outline" aria-haspopup="dialog" onClick={() => { setError(''); setAction(item) }}>{item}</Button>
+        <Button key={item} variant="outline" aria-label={item} aria-haspopup="dialog" onClick={() => { setError(''); setAction(item) }}>{item === 'Add seats' ? '+ Seats' : item}</Button>
       ))}
       <Dialog title="Edit event" open={action === 'Edit event'} closeDisabled={pending} onClose={() => setAction(null)}>
         <EventForm event={event} pending={pending} error={error} submitLabel="Save changes" onSubmit={edit} />

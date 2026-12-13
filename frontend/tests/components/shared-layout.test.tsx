@@ -12,7 +12,7 @@ describe('shared site layout', () => {
     await within(main).findByRole('heading', { name: 'Upcoming events' })
 
     const header = screen.getByRole('banner')
-    expect(within(header).getByRole('link', { name: 'Kata Tickets' })).toHaveAttribute('href', '/')
+    expect(within(header).getByRole('link', { name: 'Event Ticket Booking System' })).toHaveAttribute('href', '/')
     expect(within(header).getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#' + main.id)
     const footerLinks = within(screen.getByRole('contentinfo')).getByRole('navigation', { name: 'Footer navigation' })
@@ -26,9 +26,9 @@ describe('shared site layout', () => {
   ])('provides role-aware navigation for $user.role', async ({ user, canOpenAdmin }) => {
     renderApp({ path: '/events', user })
     const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
-    expect(await within(navigation).findByRole('link', { name: 'My bookings' })).toBeInTheDocument()
-    expect(within(navigation).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
-    expect(Boolean(within(navigation).queryByRole('link', { name: 'Admin' }))).toBe(canOpenAdmin)
+    expect(await within(navigation).findByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(Boolean(within(navigation).queryByRole('link', { name: 'My Bookings' }))).toBe(!canOpenAdmin)
+    expect(Boolean(within(navigation).queryByRole('link', { name: 'Manage Events' }))).toBe(canOpenAdmin)
   })
 
   it('closes the mobile navigation on Escape and returns keyboard focus to the toggle', async () => {
