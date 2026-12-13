@@ -89,13 +89,10 @@
   .ui-button.admin-icon-action[data-action="delete"]:hover { border-color: #e8c1c7; background: #fff0f2; color: #7e1d2c; }
 
   .event-card { height: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
-  .event-cover { --cover-height: clamp(10.5rem, 16vw, 13rem); --photo-x: -25%; --photo-y: -25%; position: relative; height: var(--cover-height); overflow: hidden; background: var(--color-soft); }
+  .event-cover { position: relative; height: clamp(10.5rem, 16vw, 13rem); overflow: hidden; background: var(--color-soft); }
   .event-cover-photo { position: absolute; inset: 0; overflow: hidden; transform: var(--photo-tilt, none); transition: transform .32s ease-out; }
   .event-cover:hover .event-cover-photo { transition-duration: .12s; }
-  .event-cover[data-category="conference"], .event-cover[data-category="theatre"] { --photo-x: -75%; }
-  .event-cover[data-category="sports"], .event-cover[data-category="theatre"] { --photo-y: -75%; }
   .event-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .event-cover img[data-fallback="true"] { inset: 50% auto auto 50%; width: max(200%, calc(3 * var(--cover-height))); max-width: none; height: auto; transform: translate(var(--photo-x), var(--photo-y)); }
   .category-pill { position: absolute; top: .85rem; left: .85rem; border-radius: 99rem; padding: .27rem .65rem; background: var(--color-soft); color: var(--color-secondary); font-size: .71rem; font-weight: 750; text-transform: capitalize; }
   .event-stock { position: absolute; top: .85rem; right: .85rem; max-width: calc(100% - 1.7rem); border: 1px solid #ffffffaa; border-radius: 99rem; padding: .27rem .65rem; background: #ffffffed; color: var(--color-secondary); font-size: .7rem; font-weight: 750; }
   .event-stock[data-sold-out="true"] { background: #f1f5f2ed; color: var(--color-muted); }

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { BookTicketsForm } from '../../src/components/BookTicketsForm'
 import { routes } from '../../src/config/app'
 import { invalidateEventQueries } from '../../src/services/queryCache'
@@ -8,6 +8,27 @@ import { adminUser, makeBooking, makeEvent, regularUser, testApiUrl } from '../f
 import { makeApiHandlers } from '../mocks/handlers'
 import { server } from '../mocks/server'
 import { renderApp, renderWithProviders } from '../render'
+
+it('keeps booking history and cancellation independent of the public catalog when event details are present', async () => {
+  invalidateEventQueries()
+  const event = makeEvent()
+  const booking = makeBooking({ event: { name: event.name, date: event.date } })
+  const readCatalog = vi.fn(() => HttpResponse.json({ events: [event] }))
+  const cancel = vi.fn(() => HttpResponse.json({ booking: { ...booking, status: 'cancelled' } }))
+  server.use(
+    http.get(`${testApiUrl}/events`, readCatalog),
+    http.get(`${testApiUrl}/bookings/me`, () => HttpResponse.json({ bookings: [booking] })),
+    http.post(`${testApiUrl}/bookings/${booking.id}/cancel`, cancel),
+  )
+  const { user } = renderApp({ path: routes.bookings, user: regularUser })
+  const table = within(await screen.findByRole('table', { name: 'My bookings' }))
+  await user.click(table.getByRole('button', { name: 'Cancel booking' }))
+  const confirmation = within(await screen.findByRole('dialog', { name: 'Cancel booking' }))
+  await user.click(confirmation.getByRole('button', { name: 'Confirm cancellation' }))
+  expect(await table.findByRole('cell', { name: 'cancelled' })).toBeVisible()
+  expect(cancel).toHaveBeenCalledOnce()
+  expect(readCatalog).not.toHaveBeenCalled()
+})
 
 it('lets guests filter by event code and prompts sign-in from the matched ticket', async () => {
   invalidateEventQueries()

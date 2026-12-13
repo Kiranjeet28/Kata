@@ -1,21 +1,40 @@
-import { useEffect, useId, useState } from 'react'
-import { BookTicketsForm } from '../components/BookTicketsForm'
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { CatalogBanner } from '../components/CatalogBanner'
+import { CatalogEvent } from '../components/CatalogEvent'
 import { CountedFilters } from '../components/CountedFilters'
-import { EventCard } from '../components/EventCard'
 import { EventFilterDrawer } from '../components/EventFilterDrawer'
-import { EventSearchForm } from '../components/EventSearchForm'
 import { PageSection } from '../components/PageSection'
-import { TicketButton } from '../components/TicketButton'
 import { Button, Feedback } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useEventBookings } from '../context/eventBookingState'
 import { useEventClock } from '../context/useEventClock'
-import type { Event, EventQuery } from '../types/api'
-import { emptyEventFilters, matchesEvent } from '../utils/eventFilters'
+import type { Booking, Event, EventQuery } from '../types/api'
+import { createEventFilter, emptyEventFilters } from '../utils/eventFilters'
 import { canManageEvents } from '../utils/permissions'
 
 const tabs = ['All Events', 'Available', 'Previously Booked'] as const
+const EventSearchForm = lazy(() => import('../components/EventSearchForm').then(({ EventSearchForm }) => ({ default: EventSearchForm })))
+
+function getPreviouslyBookedEvents(events: Event[], bookings: Booking[], userId: string) {
+  const eventsById = new Map(events.map((event) => [event.id, event]))
+  const bookedEvents = new Map<string, Event>()
+
+  for (const booking of bookings) {
+    if (booking.user_id !== userId || bookedEvents.has(booking.event_id)) continue
+    const current = eventsById.get(booking.event_id)
+    const snapshot = booking.event
+    if (current) {
+      bookedEvents.set(current.id, current)
+    } else if (snapshot?.eventCode && snapshot.venue && snapshot.category) {
+      bookedEvents.set(booking.event_id, {
+        id: booking.event_id, eventCode: snapshot.eventCode, name: snapshot.name, venue: snapshot.venue,
+        category: snapshot.category, date: snapshot.date, price: booking.total_price / booking.quantity, availableSeats: 0,
+      })
+    }
+  }
+
+  return [...bookedEvents.values()]
+}
 
 export default function EventsPage({ searchMode = false }: { searchMode?: boolean }) {
   const { user, status: authStatus } = useAuth()
@@ -32,27 +51,12 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
   const busy = status === 'idle' || status === 'loading' || bookingBusy
   const now = useEventClock(data.events.map((event) => event.date))
 
-  const matchingEvents = searchMode ? data.events : data.events.filter((event) => matchesEvent(event, filters))
-  const availableEvents = matchingEvents.filter((event) => event.availableSeats > 0 && Date.parse(event.date) > now)
-  const eventCatalog = new Map(data.events.map((event) => [event.id, event]))
-  const previouslyBooked = new Map<string, Event>()
-  if (user && !searchMode) {
-    for (const booking of bookings.data) {
-      if (booking.user_id !== user.id) continue
-      const current = eventCatalog.get(booking.event_id)
-      const snapshot = booking.event
-      if (current) {
-        previouslyBooked.set(current.id, current)
-      } else if (snapshot?.eventCode && snapshot.venue && snapshot.category) {
-        const historical: Event = {
-          id: booking.event_id, eventCode: snapshot.eventCode, name: snapshot.name, venue: snapshot.venue,
-          category: snapshot.category, date: snapshot.date, price: booking.total_price / booking.quantity, availableSeats: 0,
-        }
-        previouslyBooked.set(historical.id, historical)
-      }
-    }
-  }
-  const bookedEvents = [...previouslyBooked.values()].filter((event) => matchesEvent(event, filters))
+  const matchesFilter = useMemo(() => createEventFilter(filters), [filters])
+  const matchingEvents = useMemo(() => searchMode ? data.events : data.events.filter(matchesFilter), [data.events, matchesFilter, searchMode])
+  const availableEvents = useMemo(() => matchingEvents.filter((event) => event.availableSeats > 0 && Date.parse(event.date) > now), [matchingEvents, now])
+  const userId = user?.id
+  const previouslyBooked = useMemo(() => userId && !searchMode ? getPreviouslyBookedEvents(data.events, bookings.data, userId) : [], [bookings.data, data.events, searchMode, userId])
+  const bookedEvents = useMemo(() => previouslyBooked.filter(matchesFilter), [previouslyBooked, matchesFilter])
   const visibleEvents = previous ? bookedEvents : tab === 'Available' ? availableEvents : matchingEvents
   const counts = {
     'All Events': status === 'ready' ? matchingEvents.length : undefined,
@@ -67,17 +71,17 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
 
   useEffect(() => { if (user && !searchMode) void loadBookings() }, [loadBookings, searchMode, user])
 
-  function refresh() {
-    if (searchMode) void searchEvents(query, true)
-    else void loadEvents(true)
-  }
+  const refresh = useCallback((force = false) => {
+    if (searchMode) void searchEvents(query, force)
+    else void loadEvents(force)
+  }, [loadEvents, query, searchEvents, searchMode])
 
   return (
     <>
       {!searchMode && <CatalogBanner admin={canManageEvents(user?.role ?? null)} authenticated={authStatus === 'authenticated'} expanded={expanded} controls={drawerId} filterCount={filterCount} onToggle={() => setExpanded(!expanded)} />}
       <div className={searchMode ? undefined : 'catalog-content'}>
       <PageSection title={searchMode ? 'Search events' : 'Upcoming events'} headingLevel={searchMode ? 1 : 2}>
-      {searchMode && <EventSearchForm onSearch={setQuery} />}
+      {searchMode && <Suspense fallback={<Feedback kind="loading" message="Loading filters…" />}><EventSearchForm onSearch={setQuery} /></Suspense>}
       {!searchMode && (
         <>
           <EventFilterDrawer id={drawerId} open={expanded} filters={filters} count={filterCount} onChange={setFilters} />
@@ -89,24 +93,19 @@ export default function EventsPage({ searchMode = false }: { searchMode?: boolea
       )}
       <div aria-busy={busy || undefined} className="grid gap-4">
         {busy && <Feedback kind="loading" message="Loading events…" loadingVariant="card" />}
-        {error && <Feedback kind="error" message={error.message} action={<Button variant="outline" onClick={refresh}>Try again</Button>} />}
+        {error && <Feedback kind="error" message={error.message} action={<Button variant="outline" onClick={() => refresh(true)}>Try again</Button>} />}
         {previous && bookings.error && <Feedback kind="error" message={bookings.error.message} action={<Button variant="outline" onClick={() => { void loadBookings() }}>Retry bookings</Button>} />}
         {status === 'ready' && !bookingBusy && !(previous && bookings.error) && !visibleEvents.length && (
           <Feedback
             kind="empty"
             message={searchMode || filterCount ? 'No events match your search.' : previous ? 'You have not booked any events yet.' : tab === 'Available' ? 'No events with available tickets.' : 'No upcoming events.'}
-            action={filterCount ? <Button variant="outline" onClick={() => setFilters(emptyEventFilters)}>Clear filters</Button> : <Button variant="outline" onClick={refresh}>Refresh events</Button>}
+            action={filterCount ? <Button variant="outline" onClick={() => setFilters(emptyEventFilters)}>Clear filters</Button> : <Button variant="outline" onClick={() => refresh(true)}>Refresh events</Button>}
           />
         )}
         {visibleEvents.length > 0 && (
           <ul className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visibleEvents.map((event) => (
-              <li key={event.id} className="min-w-0">
-                <EventCard event={event} showEventCode>
-                  {authStatus === 'authenticated' && <BookTicketsForm event={event} now={now} />}
-                  {authStatus === 'unauthenticated' && <TicketButton price={event.price} guest unavailable={Date.parse(event.date) <= now ? 'Event Started' : event.availableSeats <= 0 ? 'Sold Out' : undefined} />}
-                </EventCard>
-              </li>
+              <CatalogEvent key={event.id} event={event} authStatus={authStatus} now={now} onBooked={refresh} />
             ))}
           </ul>
         )}

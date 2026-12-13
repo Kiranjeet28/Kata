@@ -1,15 +1,8 @@
 import { useState } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import type { Event, EventCategory } from '../types/api'
-import { formatPrice } from '../utils/format'
+import type { Event } from '../types/api'
+import { formatDateTime, formatPrice } from '../utils/format'
 import { Card } from './ui'
-
-const categoryImages: Record<EventCategory, string> = {
-  concert: 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1000&q=80',
-  conference: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1000&q=80',
-  sports: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80',
-  theatre: 'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1000&q=80',
-}
 
 function tiltPhoto(event: PointerEvent<HTMLDivElement>) {
   if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -28,7 +21,6 @@ function resetPhoto(event: PointerEvent<HTMLDivElement>) {
 }
 
 export function EventCard({ event, children, showEventCode = false }: { event: Event; children?: ReactNode; showEventCode?: boolean }) {
-  const [imageFailed, setImageFailed] = useState(false)
   const stockLabel = event.availableSeats <= 0 ? 'Sold out' : event.availableSeats <= 10 ? 'Few seats left' : ''
   const seatLevel = event.availableSeats <= 0 ? 'sold-out' : event.availableSeats <= 10 ? 'critical' : event.availableSeats <= 50 ? 'low' : 'available'
   const [copyStatus, setCopyStatus] = useState('')
@@ -44,15 +36,13 @@ export function EventCard({ event, children, showEventCode = false }: { event: E
 
   return (
     <Card className="event-card">
-      <div className="event-cover" data-category={event.category} onPointerMove={tiltPhoto} onPointerLeave={resetPhoto} onPointerCancel={resetPhoto}>
+      <div className="event-cover" onPointerMove={tiltPhoto} onPointerLeave={resetPhoto} onPointerCancel={resetPhoto}>
         <div className="event-cover-photo">
           <img
-            src={imageFailed ? `${import.meta.env.BASE_URL}event-photography.png` : categoryImages[event.category]}
+            src={`${import.meta.env.BASE_URL}event-${event.category}.jpg`}
             alt=""
             loading="lazy"
             decoding="async"
-            data-fallback={imageFailed || undefined}
-            onError={() => setImageFailed(true)}
           />
         </div>
         <span className="category-pill">{event.category}</span>
@@ -66,7 +56,7 @@ export function EventCard({ event, children, showEventCode = false }: { event: E
             <dt className="sr-only">Venue</dt>
             <dd><i className="fa-solid fa-location-dot detail-icon" aria-hidden="true" />{event.venue}</dd>
             <dt className="sr-only">Date</dt>
-            <dd><i className="fa-solid fa-calendar-days detail-icon" aria-hidden="true" /><time dateTime={event.date}>{new Date(event.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></dd>
+            <dd><i className="fa-solid fa-calendar-days detail-icon" aria-hidden="true" /><time dateTime={event.date}>{formatDateTime(event.date)}</time></dd>
           </dl>
           <dl className="event-inventory">
             <dt className="sr-only">Available seats</dt><dd className="seat-count" data-stock={seatLevel} aria-label={event.availableSeats === 0 ? 'Sold out' : `${event.availableSeats} ${event.availableSeats === 1 ? 'seat' : 'seats'} left`}><span aria-hidden="true" /><span>{event.availableSeats === 0 ? 'Sold out' : `${event.availableSeats} ${event.availableSeats === 1 ? 'seat' : 'seats'} left`}</span></dd>

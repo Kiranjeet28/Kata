@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => ({
+  envPrefix: 'VITE_API_BASE_URL',
   plugins: [
     react(),
     tailwindcss(),

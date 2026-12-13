@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useEventBookings } from '../context/eventBookingState'
+import { useEventBookingActions } from '../context/eventBookingState'
 import type { Event } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 import { formatPrice } from '../utils/format'
 import { TicketButton } from './TicketButton'
 import { Button, Dialog, ErrorMessage, Form, Input, SuccessNotification } from './ui'
 
-export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
-  const { createBooking } = useEventBookings()
+export function BookTicketsForm({ event, now, onBooked }: { event: Event; now: number; onBooked?(): void }) {
+  const { createBooking } = useEventBookingActions()
   const retry = useRef<{ quantity: number; key: string } | null>(null)
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
@@ -51,6 +51,7 @@ export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
       retry.current = null
       setConfirmed(true)
       setOpen(false)
+      onBooked?.()
     } catch (failure) {
       const normalized = normalizeApiError(failure)
       if (normalized.status !== null && normalized.status < 500) retry.current = null

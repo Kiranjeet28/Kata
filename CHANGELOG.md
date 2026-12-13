@@ -8,6 +8,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-13: Reduced redundant catalog requests and card renders, deferred protected search controls, and replaced third-party event photos with compressed local images.
 - 2026-12-13: Added pointer-responsive 3D event photos, tactile ticket controls, and ticket quantity steppers with live totals and reduced-motion support.
 - 2026-12-13: Applied the shared INR currency format to event cards, Manage Events cards, ticket prices, and My Bookings totals (`frontend/src/utils/format.ts`).
 - 2026-12-13: Redirected authenticated users from the login and registration routes to the events page.

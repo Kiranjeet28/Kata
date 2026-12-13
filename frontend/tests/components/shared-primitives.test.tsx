@@ -13,10 +13,8 @@ type Shared = {
   FormField: ComponentType<{ id: string; label: string; helperText?: string; error?: string; children(field: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }): ReactNode }>
   Card: ComponentType<Props>
   CardHeader: ComponentType<Props>
-  CardContent: ComponentType<Props>
-  CardFooter: ComponentType<Props>
   Dialog: ComponentType<Props & { title: string; open: boolean; onClose(): void }>
-  ConfirmationDialog: ComponentType<{ title: string; description: string; open: boolean; pending?: boolean; confirmLabel?: string; cancelLabel?: string; onConfirm(): void; onCancel(): void }>
+  ConfirmDialog: ComponentType<{ title: string; description: string; open: boolean; pending?: boolean; confirmLabel?: string; cancelLabel?: string; onConfirm(): void; onCancel(): void }>
   Spinner: ComponentType<{ label?: string }>
   Skeleton: ComponentType<{ variant: 'inline' | 'card' | 'table' | 'page' }>
   LoadingState: ComponentType<{ message: string; variant?: 'inline' | 'card' | 'table' | 'page' }>
@@ -132,12 +130,12 @@ describe('shared button and field controls', () => {
 
 describe('shared cards and dialogs', () => {
   it('composes a card with separate header, body, and footer', async () => {
-    const { Card, CardHeader, CardContent, CardFooter } = await getComponents('Card', 'CardHeader', 'CardContent', 'CardFooter')
+    const { Card, CardHeader } = await getComponents('Card', 'CardHeader')
     render(
       <Card>
         <CardHeader><h2>Event tickets</h2></CardHeader>
-        <CardContent><p>Two tickets remaining</p></CardContent>
-        <CardFooter><a href="/events">View event</a></CardFooter>
+        <p>Two tickets remaining</p>
+        <footer><a href="/events">View event</a></footer>
       </Card>,
     )
     const card = screen.getByRole('article')
@@ -175,12 +173,12 @@ describe('shared cards and dialogs', () => {
   })
 
   it('describes the destructive action and locks confirmation and dismissal while it is pending', async () => {
-    const { ConfirmationDialog } = await getComponents('ConfirmationDialog')
+    const { ConfirmDialog } = await getComponents('ConfirmDialog')
     const onConfirm = vi.fn()
     const onCancel = vi.fn()
     const user = userEvent.setup()
     const props = { open: true, title: 'Remove event', description: 'This releases all reserved places.', confirmLabel: 'Remove', cancelLabel: 'Keep event', onConfirm, onCancel }
-    const { rerender } = render(<ConfirmationDialog {...props} />)
+    const { rerender } = render(<ConfirmDialog {...props} />)
     const dialog = screen.getByRole('dialog', { name: 'Remove event' })
     expect(dialog).toHaveAccessibleDescription('This releases all reserved places.')
     await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
@@ -188,7 +186,7 @@ describe('shared cards and dialogs', () => {
     expect(onConfirm).toHaveBeenCalledOnce()
     expect(onCancel).toHaveBeenCalledOnce()
 
-    rerender(<ConfirmationDialog {...props} pending />)
+    rerender(<ConfirmDialog {...props} pending />)
     expect(within(dialog).getByRole('button', { name: 'Remove' })).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: 'Keep event' })).toBeDisabled()
     await user.keyboard('{Escape}')

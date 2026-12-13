@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useEventBookings } from '../context/eventBookingState'
+import { useEventBookingActions } from '../context/eventBookingState'
 import type { CreateEventInput, Event, UpdateEventInput } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 import { EventForm } from './EventForm'
@@ -15,7 +15,7 @@ const actionIcons: Record<Action, string> = {
 }
 
 export function EventManagementActions({ event, onSuccess }: { event: Event; onSuccess(message: string): void }) {
-  const { updateEvent, deleteEvent, addEventSeats } = useEventBookings()
+  const { updateEvent, deleteEvent, addEventSeats } = useEventBookingActions()
   const [action, setAction] = useState<Action | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')

@@ -33,4 +33,3 @@ export function ConfirmDialog({
   )
 }
 
-export const ConfirmationDialog = ConfirmDialog

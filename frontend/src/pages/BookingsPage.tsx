@@ -4,12 +4,12 @@ import { Button, ConfirmDialog, DataTable, ErrorMessage, Feedback, SuccessNotifi
 import { CountedFilters } from '../components/CountedFilters'
 import { routes } from '../config/app'
 import { useAuth } from '../context/AuthContext'
-import { useEventBookings } from '../context/eventBookingState'
+import { useEventBookingActions, useEventBookings } from '../context/eventBookingState'
 import { useEventClock } from '../context/useEventClock'
 import { RouteLink } from '../routes/RouteLink'
 import type { Booking, BookingStatus } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
-import { formatPrice } from '../utils/format'
+import { formatDateTime, formatPrice } from '../utils/format'
 
 const bookingFilters = [
   { value: 'all', label: 'All bookings' },
@@ -19,7 +19,8 @@ const bookingFilters = [
 
 export default function BookingsPage() {
   const { user } = useAuth()
-  const { bookings, catalog, loadBookings, loadEvents, cancelBooking } = useEventBookings()
+  const { bookings, catalog, loadBookings, loadEvents } = useEventBookings()
+  const { cancelBooking } = useEventBookingActions()
   const [selected, setSelected] = useState<Booking | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -28,6 +29,7 @@ export default function BookingsPage() {
   const cancellationNotice = useRef<HTMLDivElement>(null)
   const events = new Map(catalog.data.events.map((event) => [event.id, event]))
   const userBookings = bookings.data.filter((booking) => booking.user_id === user?.id)
+  const needsCatalog = userBookings.some((booking) => !booking.event)
   const counts = {
     all: userBookings.length,
     confirmed: userBookings.filter((booking) => booking.status === 'confirmed').length,
@@ -39,7 +41,8 @@ export default function BookingsPage() {
   const eventDates = bookings.data.map((booking) => cancellationDate(booking) ?? '')
   const now = useEventClock(eventDates)
 
-  useEffect(() => { void loadBookings(); void loadEvents() }, [loadBookings, loadEvents])
+  useEffect(() => { void loadBookings() }, [loadBookings])
+  useEffect(() => { if (needsCatalog) void loadEvents() }, [needsCatalog, loadEvents])
   useEffect(() => { if (cancelled) cancellationNotice.current?.focus() }, [cancelled])
 
   async function confirmCancellation(time: number) {
@@ -92,11 +95,11 @@ export default function BookingsPage() {
           columns={[
             { key: 'id', heading: 'Booking', render: (row) => {
               const event = row.event ?? events.get(row.event_id)
-              return <div className="min-w-36"><p className="font-semibold">{event?.name ?? 'Event booking'}</p>{event?.date && <time dateTime={event.date} className="block text-muted">{new Date(event.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>}</div>
+              return <div className="min-w-36"><p className="font-semibold">{event?.name ?? 'Event booking'}</p>{event?.date && <time dateTime={event.date} className="block text-muted">{formatDateTime(event.date)}</time>}</div>
             } },
             { key: 'quantity', heading: 'Tickets', render: (row) => <span className="booking-ticket-count">{row.quantity}</span> },
             { key: 'total_price', heading: 'Total', render: (row) => formatPrice(row.total_price) },
-            { key: 'booking_date', heading: 'Booked', render: (row) => <time dateTime={row.booking_date}>{new Date(row.booking_date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time> },
+            { key: 'booking_date', heading: 'Booked', render: (row) => <time dateTime={row.booking_date}>{formatDateTime(row.booking_date)}</time> },
             { key: 'status', heading: 'Status', render: (row) => <span className="booking-status" data-status={row.status}>{row.status}</span> },
             { key: 'event_id', heading: 'Action', render: cancellationAction },
           ]}
@@ -107,11 +110,11 @@ export default function BookingsPage() {
           const event = row.event ?? events.get(row.event_id)
           return <li key={row.id}>
             <article className="booking-card">
-              <div className="booking-card-heading"><div><h2>{event?.name ?? 'Event booking'}</h2>{event?.date && <time className="text-muted" dateTime={event.date}>{new Date(event.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>}</div><span className="booking-status" data-status={row.status}>{row.status}</span></div>
+              <div className="booking-card-heading"><div><h2>{event?.name ?? 'Event booking'}</h2>{event?.date && <time className="text-muted" dateTime={event.date}>{formatDateTime(event.date)}</time>}</div><span className="booking-status" data-status={row.status}>{row.status}</span></div>
               <dl className="booking-card-details">
                 <div><dt>Tickets</dt><dd className="booking-ticket-count">{row.quantity}</dd></div>
                 <div><dt>Total</dt><dd>{formatPrice(row.total_price)}</dd></div>
-                <div><dt>Booked</dt><dd><time dateTime={row.booking_date}>{new Date(row.booking_date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></dd></div>
+                <div><dt>Booked</dt><dd><time dateTime={row.booking_date}>{formatDateTime(row.booking_date)}</time></dd></div>
               </dl>
               {cancellationAction(row)}
             </article>

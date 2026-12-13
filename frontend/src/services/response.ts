@@ -11,6 +11,17 @@ function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
+function isDateTime(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
+function isBookedEvent(value: unknown): value is NonNullable<Booking['event']> {
+  return isRecord(value) && typeof value.name === 'string' && isDateTime(value.date) &&
+    (value.eventCode === undefined || typeof value.eventCode === 'string') &&
+    (value.venue === undefined || typeof value.venue === 'string') &&
+    (value.category === undefined || eventCategories.some((category) => category === value.category))
+}
+
 export function isUser(value: unknown): value is User {
   return isRecord(value) && typeof value.id === 'string' && typeof value.email === 'string' &&
     (value.role === 'USER' || value.role === 'ADMIN')
@@ -22,7 +33,7 @@ export function isLogin(value: unknown): value is LoginResponse {
 
 export function isEvent(value: unknown): value is Event {
   return isRecord(value) && typeof value.id === 'string' && typeof value.eventCode === 'string' &&
-    typeof value.name === 'string' && typeof value.venue === 'string' && typeof value.date === 'string' &&
+    typeof value.name === 'string' && typeof value.venue === 'string' && isDateTime(value.date) &&
     eventCategories.some((category) => category === value.category) && isNumber(value.price) &&
     isNumber(value.availableSeats) && Number.isInteger(value.availableSeats) && value.availableSeats >= 0
 }
@@ -38,8 +49,10 @@ export function isEventList(value: unknown): value is EventList {
 
 export function isBooking(value: unknown): value is Booking {
   return isRecord(value) && typeof value.id === 'string' && typeof value.user_id === 'string' &&
-    typeof value.event_id === 'string' && typeof value.booking_date === 'string' &&
+    typeof value.event_id === 'string' && isDateTime(value.booking_date) &&
     Number.isSafeInteger(value.quantity) && isNumber(value.total_price) &&
+    (value.event === undefined || isBookedEvent(value.event)) &&
+    (value.currentEventDateTime === undefined || isDateTime(value.currentEventDateTime)) &&
     (value.status === 'confirmed' || value.status === 'cancelled')
 }
 
