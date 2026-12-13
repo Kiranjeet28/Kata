@@ -8,6 +8,7 @@ All notable feature changes to this project will be documented in this file.
 
 ## Changed
 
+- 2026-12-13: Redirected authenticated users from the login and registration routes to the events page.
 - 2026-12-13: Reject supplied event codes, check the actual event start time after acquiring booking locks, and disable open booking dialogs at the cutoff.
 - 2026-12-13: Made generated event codes read-only, added date-range validation and clearing to event search, and aligned booking cancellation with the current event start time.
 - 2026-12-13: Expanded Manage Events to show event codes and seat availability and to edit event details through a form shared with event creation.

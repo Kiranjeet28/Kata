@@ -16,10 +16,20 @@ function LoginRedirect({ from }: { from: string }) {
   return <Feedback kind="loading" message="Opening the sign-in page…" />
 }
 
+function AuthenticatedRedirect() {
+  useEffect(() => { navigate(routes.events, true) }, [])
+  return <Feedback kind="loading" message="Opening events…" />
+}
+
 export function AppRouter() {
   const { status, user } = useAuth()
   const path = usePathname().replace(/\/+$/, '') || routes.home
   const route = routeTable.get(path)
+
+  if (route && (path === routes.login || path === routes.register)) {
+    if (status === 'loading') return <Feedback kind="loading" message="Checking your session…" />
+    if (status === 'authenticated') return <AuthenticatedRedirect />
+  }
 
   if (route && route.access !== 'public') {
     if (status === 'loading') return <Feedback kind="loading" message="Checking your session…" />

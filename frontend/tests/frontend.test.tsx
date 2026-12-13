@@ -166,6 +166,18 @@ describe('application routes and access', () => {
     expect(requestsTo('/auth/user')).toHaveLength(0)
   })
 
+  it.each([routes.login, routes.register])(
+    'redirects an authenticated user away from %s',
+    async (path) => {
+      localStorage.setItem(tokenKey, tokenFor(user))
+      respondToApp(user)
+      await open(path)
+
+      expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeTruthy()
+      expect(location.pathname).toBe(routes.events)
+    },
+  )
+
   it('makes the public event route reachable through app navigation', async () => {
     respondToApp()
     await open(routes.login)
