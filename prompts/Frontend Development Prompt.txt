@@ -1,0 +1,357 @@
+﻿Frontend Development Prompt
+https://gemini.google.com/app/9c8e0e275f976017
+
+
+User prompt: prompt for the green env
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` in full first** and strictly follow every rule defined in `Agent.md` (including keeping `Agent.md` in context, editing only files present in context, never running scripts or commands without explicit approval, checking test readiness first, updating `CHANGELOG.md` for feature changes, and following backend/frontend rules).
+
+Once you have read `Agent.md`, act as a senior frontend engineer and execute **Phase 2 — GREEN Phase (Minimal Passing Implementation)** so all RED Phase tests for the 11 architectural areas pass cleanly while adhering to `Agent.md` and `docs/api.md`:
+
+### Context & Project Setup
+- Ask me to add any missing files (`Agent.md`, `docs/api.md`, test files, or target frontend files) to context before editing or creating them (`Agent.md` Rule 1).
+- Do **not** run scripts or commands (`npm install`, `npm run test`, `npm run dev`, etc.) unless I explicitly approve them (`Agent.md` Rule 2).
+- Never hardcode or guess production API base URLs; read from an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`) and align endpoints, payloads, and roles with `docs/api.md`.
+
+### GREEN Phase Implementation Scope (All 11 Areas)
+Implement the minimal, clean, well-structured code needed to pass the RED Phase tests across:
+1. **Component-Based Architecture:** Reusable UI/feature components (leveraging accessible primitives/libraries such as `shadcn/ui` where appropriate) built once and reused across views without code duplication, using semantic HTML5 and mobile-first responsive Tailwind CSS.
+2. **Application Routes:** Centralized route definitions and router setup with lazy loading (`React.lazy` + `Suspense`) where appropriate.
+3. **Public and Protected Routes:** Route guards permitting public access on public routes and restricting protected routes to authenticated sessions.
+4. **Admin-Only Routes:** Role-based guards granting access to `ADMIN` users while blocking unauthorized/non-admin roles.
+5. **TypeScript Interfaces and Types:** Clean interfaces and types for users, roles, auth sessions, events, bookings, statuses, and API errors aligned with `docs/api.md`.
+6. **Authentication State Management:** Global authentication state via React Context (`AuthContext`) managing login, logout, JWT token storage/retrieval, and user profile state, separate from local UI/form state.
+7. **Event and Booking State Management:** Global/shared state via React Context (`EventBookingContext`) managing event listings, bookings, and state updates cleanly.
+8. **Separate API Services from UI Components:** Axios service modules in `services/` handling REST calls side by side with UI features, JWT `Authorization: Bearer <token>` request/response interceptors (`401`/expiration handling), and response caching (cache keys, TTL/invalidation, request deduplication).
+9. **Reusable Utility Functions:** Pure, shared helper functions (formatting, role checks, error normalization, etc.).
+10. **Constants and Configuration Files:** Centralized app configuration, storage keys, HTTP status codes, route constants, and role permission definitions.
+11. **Error-Handling Architecture:** React `ErrorBoundary`, fallback error UI, and normalized API error handling across services and components.
+
+### Strict Workflow Rules
+- Focus strictly on the **GREEN Phase** implementation so the RED Phase tests pass.
+- Do **not** execute the **REFACTOR Phase**—**pause after the GREEN Phase** so I can handle refactoring on my side (`Agent.md` TDD workflow).
+- Update `CHANGELOG.md` for feature changes as required by `Agent.md` Rule 4 once files are in context.
+
+Start by confirming `Agent.md` has been read and checking which files are currently in context before writing the GREEN Phase code.
+
+________________
+
+
+User prompt: 1. Identify all required application pages. 2. Define the user navigation flow. 3. Define the Admin navigation flow. 4. Create page wireframes. 5. Define the application color palette. 6. Define typography and font sizes. 7. Define spacing and alignment standards. 8. Define button and input styles. 9. Define card, modal and table designs. 10. Define responsive breakpoints. 11. Define loading, error, success and empty states. 12. Define accessibility requirements. 13. Establish a consistent design system. write a prompt for the red phase
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` in full first** and strictly follow every rule defined in `Agent.md` (including keeping `Agent.md` in context, editing only files present in context, never running scripts or commands without explicit approval, checking test readiness first, updating `CHANGELOG.md` for feature changes, and following backend/frontend rules).
+
+Once you have read `Agent.md`, act as a senior frontend & UI/UX engineer and write the **RED Phase** test suite first (failing unit/integration/UI-contract tests written before implementation) covering all **13 UI/UX, design system, navigation, and state requirements** below, aligned with `docs/api.md` (asking me to add `Agent.md`, `docs/api.md`, or any missing files to context if they are not yet in context, per `Agent.md` Rule 1):
+
+1. **Identify All Required Application Pages:** Verify that all required public, authenticated user, and admin pages exist as distinct, lazy-loaded page components/routes aligned with `docs/api.md`.
+2. **Define the User Navigation Flow:** Test standard user navigation journeys across public pages, authentication, browsing/booking events, viewing/managing personal bookings, and protected route redirects.
+3. **Define the Admin Navigation Flow:** Test Admin-specific navigation journeys (admin dashboard, event creation/management, booking oversight) and verify that non-admin users cannot access Admin navigation items or routes.
+4. **Create Page Wireframes (Structural Layout Contracts):** Assert semantic HTML5 wireframe landmarks (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>` / layout shells) and primary region hierarchy for each page.
+5. **Define the Application Color Palette:** Verify centralized design tokens / theme configuration for primary, secondary, surface, background, text, border, and semantic status colors (`success`, `warning`, `error`, `info`).
+6. **Define Typography and Font Sizes:** Verify consistent font-family tokens, heading scales (`h1`–`h4`), body, caption, and label typography classes/tokens across components.
+7. **Define Spacing and Alignment Standards:** Verify consistent layout spacing tokens, container widths, grid/flex alignment rules, and padding/margin scales across sections and forms.
+8. **Define Button and Input Styles:** Test single-source reusable Button (variants: primary, secondary, outline, destructive, disabled, loading) and Input/Form field components (built on reusable primitives like `shadcn/ui`) with consistent styling and validation states.
+9. **Define Card, Modal, and Table Designs:** Test reusable Card, Modal/Dialog, and responsive Table components created once and reused across user and admin views without duplicating markup.
+10. **Define Responsive Breakpoints:** Verify mobile-first responsive breakpoint configuration (`sm`, `md`, `lg`, `xl`) and responsive layout behavior across mobile, tablet, and desktop viewports.
+11. **Define Loading, Error, Success, and Empty States:** Test reusable UI feedback states—loading skeletons/spinners, normalized API error banners/alerts, success confirmations/toasts, and empty-state placeholders with clear actions.
+12. **Define Accessibility Requirements:** Test WCAG/a11y compliance including semantic landmarks, proper `<label>` associations on inputs, ARIA roles/attributes (`aria-live`, `aria-expanded`, `aria-invalid`, modal focus/role), keyboard navigation, and accessible button/link names.
+13. **Establish a Consistent Design System:** Verify a centralized design-system token/theme registry and shared UI component exports ensuring single-source styling and behavior across the entire frontend.
+
+### Strict Phase Rules
+- Execute **only the RED Phase** (failing tests covering items 1–13) now.
+- Do **not** implement the production UI/design-system code yet, and do **not** run scripts or commands without my explicit approval (`Agent.md` Rule 2).
+- Pause after writing the RED Phase tests so we can proceed to the **GREEN Phase** next.
+
+Start by confirming `Agent.md` has been read and listing which files (`Agent.md`, `docs/api.md`, existing frontend files, and test setup) you need in context before writing the RED Phase tests.
+
+________________
+
+
+User prompt: Write green face of this implementation where write that read agent.md for only frontend and UI/UX engineer instructions. Avoid other instructions and read it completely and make the sure the code should be follow all the rules are maintained in that file.
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and focus strictly on the **Core Rules (`## 2`), Frontend Rules (`## 4`), and General Behavior (`## 5`)**—avoiding/ignoring unrelated sections (`## 3 Backend Rules`). Make sure every single frontend, UI/UX, and general maintenance rule in `Agent.md` is strictly enforced in the code (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior **Frontend & UI/UX Engineer** and execute **Phase 2 — GREEN Phase (Minimal Passing Implementation)** so all RED Phase tests for the **13 UI/UX, design system, navigation, and state requirements** pass cleanly, aligned with `docs/api.md`:
+
+### Context & Project Setup
+- Ask me to add any missing files (`Agent.md`, `docs/api.md`, RED Phase test files, or target frontend files) to context before editing or creating them (`Agent.md` Rule 1).
+- Do **not** run scripts or commands (`npm install`, `npm run test`, `npm run dev`, etc.) unless I explicitly approve them (`Agent.md` Rule 2).
+- Never hardcode or guess production API base URLs; use an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`) and keep all Axios REST calls (with JWT interceptors and caching) inside `services/`, completely decoupled from UI components.
+
+### GREEN Phase Implementation Scope (All 13 UI/UX & Design System Areas)
+Implement the minimal, clean, passing frontend code covering:
+1. **All Required Application Pages:** Distinct, lazy-loaded (`React.lazy` + `Suspense`) public, authenticated user, and Admin pages aligned with `docs/api.md`.
+2. **User Navigation Flow:** Clean navigation across public views, login/auth, event browsing/booking, personal bookings, and protected route redirects.
+3. **Admin Navigation Flow:** Role-based Admin navigation (dashboard, event management, booking oversight) hidden/blocked for non-admin users.
+4. **Page Wireframes (Semantic Layout Shells):** Consistent semantic HTML5 landmarks (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`) and structured layout shells across all pages.
+5. **Application Color Palette:** Centralized design tokens for primary, secondary, surface, background, text, border, and semantic status colors (`success`, `warning`, `error`, `info`).
+6. **Typography and Font Sizes:** Centralized font-family, heading (`h1`–`h4`), body, caption, and label typography scales.
+7. **Spacing and Alignment Standards:** Standardized container widths, layout grids/flex alignment, and consistent spacing scales across sections and forms.
+8. **Button and Input Styles:** Single-source reusable `Button` (variants: primary, secondary, outline, destructive, disabled, loading) and `Input`/form controls built on reusable primitives (such as `shadcn/ui`) created once and reused everywhere without duplication.
+9. **Card, Modal, and Table Designs:** Reusable `Card`, `Modal`/`Dialog`, and responsive `Table` components created once and shared across user and Admin views.
+10. **Responsive Breakpoints:** Mobile-first responsive Tailwind CSS layouts across `sm`, `md`, `lg`, and `xl` breakpoints for mobile, tablet, and desktop devices.
+11. **Loading, Error, Success, and Empty States:** Reusable UI state components—loading skeletons/spinners, normalized API error banners/alerts, success confirmations/toasts, and empty-state views with clear actions.
+12. **Accessibility Requirements (WCAG/a11y):** Proper `<label>` associations, ARIA attributes (`aria-live`, `aria-expanded`, `aria-invalid`, dialog roles), keyboard navigation, focus handling, and accessible names.
+13. **Consistent Design System:** Centralized theme/token registry and single-source UI component exports adhering to SOLID principles, DRY, and local vs. global state separation (Context API used purposefully).
+
+### Strict Workflow Rules
+- Execute **only the GREEN Phase** so the RED Phase tests pass, strictly following all frontend and general rules in `Agent.md`.
+- **Pause after the GREEN Phase**—do **not** execute the **REFACTOR Phase**, as I will handle refactoring on my side before marking the feature complete.
+- Update `CHANGELOG.md` for the added frontend features once the relevant files are in context (`Agent.md` Rule 4).
+
+Start by confirming `Agent.md` has been read completely (focusing on Core, Frontend, and General Behavior rules) and checking which files are needed in context before writing the GREEN Phase implementation.
+
+________________
+
+
+User prompt: Modify the previous prompt and add the last line: After creating the full green face, run all the test cases which are created in red face.
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and focus strictly on the **Core Rules (`## 2`), Frontend Rules (`## 4`), and General Behavior (`## 5`)**—avoiding/ignoring unrelated sections (`## 3 Backend Rules`). Make sure every single frontend, UI/UX, and general maintenance rule in `Agent.md` is strictly enforced in the code (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior **Frontend & UI/UX Engineer** and execute **Phase 2 — GREEN Phase (Minimal Passing Implementation)** so all RED Phase tests for the **13 UI/UX, design system, navigation, and state requirements** pass cleanly, aligned with `docs/api.md`:
+
+### Context & Project Setup
+- Ask me to add any missing files (`Agent.md`, `docs/api.md`, RED Phase test files, or target frontend files) to context before editing or creating them (`Agent.md` Rule 1).
+- Do **not** run scripts or commands (`npm install`, `npm run test`, `npm run dev`, etc.) unless I explicitly approve them (`Agent.md` Rule 2).
+- Never hardcode or guess production API base URLs; use an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`) and keep all Axios REST calls (with JWT interceptors and caching) inside `services/`, completely decoupled from UI components.
+
+### GREEN Phase Implementation Scope (All 13 UI/UX & Design System Areas)
+Implement the minimal, clean, passing frontend code covering:
+1. **All Required Application Pages:** Distinct, lazy-loaded (`React.lazy` + `Suspense`) public, authenticated user, and Admin pages aligned with `docs/api.md`.
+2. **User Navigation Flow:** Clean navigation across public views, login/auth, event browsing/booking, personal bookings, and protected route redirects.
+3. **Admin Navigation Flow:** Role-based Admin navigation (dashboard, event management, booking oversight) hidden/blocked for non-admin users.
+4. **Page Wireframes (Semantic Layout Shells):** Consistent semantic HTML5 landmarks (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`) and structured layout shells across all pages.
+5. **Application Color Palette:** Centralized design tokens for primary, secondary, surface, background, text, border, and semantic status colors (`success`, `warning`, `error`, `info`).
+6. **Typography and Font Sizes:** Centralized font-family, heading (`h1`–`h4`), body, caption, and label typography scales.
+7. **Spacing and Alignment Standards:** Standardized container widths, layout grids/flex alignment, and consistent spacing scales across sections and forms.
+8. **Button and Input Styles:** Single-source reusable `Button` (variants: primary, secondary, outline, destructive, disabled, loading) and `Input`/form controls built on reusable primitives (such as `shadcn/ui`) created once and reused everywhere without duplication.
+9. **Card, Modal, and Table Designs:** Reusable `Card`, `Modal`/`Dialog`, and responsive `Table` components created once and shared across user and Admin views.
+10. **Responsive Breakpoints:** Mobile-first responsive Tailwind CSS layouts across `sm`, `md`, `lg`, and `xl` breakpoints for mobile, tablet, and desktop devices.
+11. **Loading, Error, Success, and Empty States:** Reusable UI state components—loading skeletons/spinners, normalized API error banners/alerts, success confirmations/toasts, and empty-state views with clear actions.
+12. **Accessibility Requirements (WCAG/a11y):** Proper `<label>` associations, ARIA attributes (`aria-live`, `aria-expanded`, `aria-invalid`, dialog roles), keyboard navigation, focus handling, and accessible names.
+13. **Consistent Design System:** Centralized theme/token registry and single-source UI component exports adhering to SOLID principles, DRY, and local vs. global state separation (Context API used purposefully).
+
+### Strict Workflow Rules
+- Execute **only the GREEN Phase** so the RED Phase tests pass, strictly following all frontend and general rules in `Agent.md`.
+- **Pause after the GREEN Phase**—do **not** execute the **REFACTOR Phase**, as I will handle refactoring on my side before marking the feature complete.
+- Update `CHANGELOG.md` for the added frontend features once the relevant files are in context (`Agent.md` Rule 4).
+
+Start by confirming `Agent.md` has been read completely (focusing on Core, Frontend, and General Behavior rules) and checking which files are needed in context before writing the GREEN Phase implementation.
+
+After creating the full green phase, run all the test cases which are created in red phase.
+
+________________
+
+
+User prompt: 1. Configure Vitest. 2. Configure React Testing Library. 3. Configure API mocking using MSW. 4. Configure Playwright for end-to-end testing. 5. Configure test coverage reporting. 6. Create test utilities and mock data. 7. Define unit testing standards. 8. Define component testing standards. 9. Define integration testing standards. 10. Define end-to-end testing scenarios. 11. Verify the testing environment. writea prompt to do all of these setup
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow all rules in `Agent.md` (including keeping `Agent.md` in context, editing only files already in context, checking test readiness per Rule 5, updating `CHANGELOG.md` for feature changes per Rule 4, and obeying Rule 2—never running scripts or commands unless I explicitly approve them).
+
+Once you have read `Agent.md` completely, act as a senior frontend QA & test-architecture engineer and set up the complete testing foundation covering all **11 requirements** below, aligned with `docs/api.md` and the frontend codebase:
+
+### Context & Project Rules
+- Ask me to add any missing files (`Agent.md`, `docs/api.md`, `package.json`, existing frontend files, or test files) to context before editing or creating them (`Agent.md` Rule 1).
+- Do **not** run any scripts or commands (`npm install`, `npm run test`, `npx playwright install`, etc.) on your own—if a command is needed, state which one and why, then wait for my explicit approval (`Agent.md` Rule 2 & Rule 5).
+- Never hardcode or guess production API base URLs; use environment variable placeholders where needed.
+
+### Testing Setup Scope (All 11 Areas)
+1. **Configure Vitest:** Set up Vitest configuration (`vitest.config.ts` / `vite.config.ts`), test environment (`jsdom`), globals/setup hooks, and path aliases matching the frontend project.
+2. **Configure React Testing Library:** Set up `@testing-library/react`, `@testing-library/jest-dom`, and `@testing-library/user-event` matchers/helpers for testing React components, hooks, and Context providers.
+3. **Configure API Mocking Using MSW:** Set up Mock Service Worker (`msw`) handlers and test server/worker configuration aligned with the REST endpoints, request/response shapes, JWT auth headers, and error codes in `docs/api.md`.
+4. **Configure Playwright for End-to-End Testing:** Set up Playwright configuration (`playwright.config.ts`) and E2E directory structure for browser testing across viewports.
+5. **Configure Test Coverage Reporting:** Configure Vitest coverage reporting (thresholds, reporters, and excluded/included source paths) to track unit, component, and integration coverage.
+6. **Create Test Utilities and Mock Data:** Create reusable custom render wrappers (with Router, Auth/JWT Context, Event/Booking Context, and theme/providers), factory/mock data fixtures, and test helpers—keeping code DRY and modular.
+7. **Define Unit Testing Standards:** Document and enforce conventions for testing pure utilities, constants/config, service functions (Axios interceptors, caching, error normalization), and state reducers/hooks in isolation.
+8. **Define Component Testing Standards:** Document and enforce conventions for testing single-source reusable UI components (including `shadcn/ui`-based buttons/inputs/cards/modals/tables), props, variants, loading/error/empty states, and WCAG accessibility.
+9. **Define Integration Testing Standards:** Document and enforce conventions for testing multi-component flows, role-based UI (`USER` vs. `ADMIN`), protected/admin route guards, Context state updates, and MSW-backed API/caching/JWT flows.
+10. **Define End-to-End Testing Scenarios:** Structure Playwright E2E test specs/scenarios covering key user journeys (public browsing, login/JWT session, event booking, personal bookings, role restrictions, and error handling).
+11. **Verify the Testing Environment:** Inspect existing config/scripts/dependencies in context, report what is already configured vs. missing, list any required commands/packages to install or run with why, and wait for my approval before executing any script.
+
+Start by confirming `Agent.md` has been read completely and checking which files (`Agent.md`, `docs/api.md`, `package.json`, and existing test/frontend files) are needed in context before creating or editing files.
+
+________________
+
+
+User prompt: 1. Create the root application layout. 2. Create the Navbar component. 3. Create the Footer component. 4. Create the responsive navigation menu. 5. Create reusable Button components. 6. Create reusable Input components. 7. Create reusable Select components. 8. Create reusable form components. 9. Create reusable Card components. 10. Create reusable Modal components. 11. Create reusable confirmation dialogs. 12. Create reusable loading indicators. 13. Create reusable error message components. 14. Create reusable success notification components. 15. Create reusable empty-state components. 16. Create the Not Found page. 17. Create an application error boundary. 18. Test shared components. write prompt does not need to write context & project rules in it
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow every frontend, UI/UX, and general maintenance rule in `Agent.md`.
+
+Once you have read `Agent.md` completely, act as a senior frontend engineer and build the following **18 shared layout, UI, feedback, and error-handling components** using **React**, **Tailwind CSS**, semantic **HTML5**, and reusable accessible component primitives (such as **shadcn/ui**), following DRY (create each component once and reuse everywhere), SOLID principles, mobile-first responsive design, and WCAG accessibility:
+
+1. **Root Application Layout:** Semantic layout shell (`<header>`, `<nav>`, `<main>`, `<footer>`) wrapping page content consistently across routes.
+2. **Navbar Component:** Top navigation bar displaying branding, navigation links, auth/session controls, and role-aware actions (`USER` vs. `ADMIN`).
+3. **Footer Component:** Reusable application footer with consistent spacing, links, and responsive alignment.
+4. **Responsive Navigation Menu:** Mobile-first collapsible drawer/menu with keyboard and ARIA support (`aria-expanded`, focus management) adapting across mobile, tablet, and desktop breakpoints.
+5. **Reusable Button Components:** Single-source `Button` component (built on `shadcn/ui` primitives) supporting variants (`primary`, `secondary`, `outline`, `destructive`, `ghost`), sizes, disabled state, and loading state.
+6. **Reusable Input Components:** Accessible `Input` component supporting labels, helper text, error states (`aria-invalid`), icons/addons, and validation feedback.
+7. **Reusable Select Components:** Accessible `Select` dropdown component with proper label association, placeholder, disabled/error states, and keyboard navigation.
+8. **Reusable Form Components:** Composable form wrapper and field components handling field layout, validation messages, submit states, and reusable form structure without duplicating markup.
+9. **Reusable Card Components:** Composable `Card` component (`CardHeader`, `CardContent`, `CardFooter`) created once and reused across user and Admin views.
+10. **Reusable Modal Components:** Accessible `Modal`/`Dialog` component with backdrop, escape-key close, focus trapping, and ARIA dialog attributes.
+11. **Reusable Confirmation Dialogs:** Specialized reusable confirmation modal/dialog for destructive or critical actions (confirm/cancel callbacks, loading state, clear warning messaging).
+12. **Reusable Loading Indicators:** Consistent spinner and skeleton loader components for inline, card, table, and full-page loading states.
+13. **Reusable Error Message Components:** Normalized inline and banner/alert error components (`role="alert"`) displaying clear messages and optional retry actions.
+14. **Reusable Success Notification Components:** Accessible toast/alert notification components (`aria-live="polite"`) confirming completed user or Admin actions.
+15. **Reusable Empty-State Components:** Clean empty-state component with icon, title, description, and optional primary action button when lists or tables have no data.
+16. **Not Found Page:** User-friendly `404` page with clear navigation back to valid public or authenticated routes.
+17. **Application Error Boundary:** React `ErrorBoundary` catching unexpected render errors and displaying a clean fallback UI with recovery/reset action.
+18. **Test Shared Components:** Write comprehensive component tests (using Vitest + React Testing Library) covering rendering, props/variants, responsive/interactive behavior, accessibility attributes, and edge cases across all shared components above.
+
+Follow the **Red -> Green -> Pause for Refactor** TDD workflow defined in `Agent.md`: write failing tests first (Red), implement the minimal passing shared components (Green), and pause before Refactoring.
+
+________________
+
+
+User prompt: 1. Create a centralized API client. 2. Configure the API base URL. 3. Configure request and response handling. 4. Implement JWT token handling according to the existing backend authentication contract. 5. Attach authentication tokens to protected requests. 6. Handle unauthorized requests. 7. Handle forbidden requests. 8. Handle network errors. 9. Handle server errors. 10. Create authentication API services. 11. Create event API services. 12. Create booking API services. 13. Create Admin API services. 14. Test API services using mocked responses. 15. Verify integration with the existing backend.
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow every frontend, API, and general maintenance rule in `Agent.md` (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior frontend & API-integration engineer and build the **API client, authentication/JWT layer, domain services, error handling, and service test suite** covering all **15 requirements** below, strictly aligned with `docs/api.md` and the existing backend contract:
+
+1. **Create a Centralized API Client:** Build a single reusable Axios client in `services/` decoupled from UI components, supporting SOLID principles, request deduplication, and client-side response caching (with cache keys, TTL, and invalidation where appropriate).
+2. **Configure the API Base URL:** Read the base URL from an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`)—never hardcode or guess production URLs.
+3. **Configure Request and Response Handling:** Implement clean Axios request and response interceptors for headers, payload/response normalization, caching integration, and error routing.
+4. **Implement JWT Token Handling:** Implement JWT token storage/retrieval, expiry checks, and token refresh/clearing according to the exact existing backend authentication contract in `docs/api.md`.
+5. **Attach Authentication Tokens to Protected Requests:** Automatically attach `Authorization: Bearer <token>` on protected requests via the request interceptor while leaving public endpoints clean.
+6. **Handle Unauthorized Requests (`401`):** Detect expired, missing, or invalid token responses (`401`), attempt token refresh if supported by `docs/api.md` or clear session state/redirect cleanly without infinite loops.
+7. **Handle Forbidden Requests (`403`):** Handle role/permission denials (`403`) cleanly with clear, non-leaking error messaging for unauthorized `USER` vs. `ADMIN` actions.
+8. **Handle Network Errors:** Catch offline, timeout, connection-refused, or aborted request errors and normalize them into a predictable error structure.
+9. **Handle Server Errors (`5xx`):** Handle `500`, `502`, `503`, `504`, and unexpected backend failures gracefully with normalized error messages and safe fallback behavior.
+10. **Create Authentication API Services:** Implement login, register/logout, current user (`getCurrentUser`), and refresh/token endpoints in `services/` matching `docs/api.md`.
+11. **Create Event API Services:** Implement event listing, filtering/details, and CRUD/management endpoints in `services/` matching `docs/api.md`.
+12. **Create Booking API Services:** Implement booking creation, user booking history/retrieval, and booking cancellation/updates in `services/` matching `docs/api.md`.
+13. **Create Admin API Services:** Implement Admin-specific endpoints (event administration, booking management/oversight, user/admin operations as defined in `docs/api.md`).
+14. **Test API Services Using Mocked Responses:** Write unit/integration tests for the Axios client, interceptors, JWT handling, caching, error handlers (`401`, `403`, `5xx`, network errors), and all service modules using mocked responses / MSW aligned with `docs/api.md`.
+15. **Verify Integration with the Existing Backend:** Cross-check every endpoint path, HTTP method, query/body field (required vs. optional), auth header, role check, and status code against `docs/api.md` and the backend implementation (asking me to add `Agent.md`, `docs/api.md`, or any needed files to context first per `Agent.md` Rule 1, and never running commands without approval per Rule 2).
+
+Follow the **Red -> Green -> Pause for Refactor** TDD workflow defined in `Agent.md`: write failing tests first (Red), implement the minimal passing services/client (Green), and pause after the Green phase so I can handle refactoring on my side.
+
+________________
+
+
+User prompt: 1. Create the Registration page. 2. Add registration form fields according to the backend contract. 3. Implement registration form validation. 4. Integrate the registration API. 5. Display registration success and error messages. 6. Create the Login page. 7. Add login form fields. 8. Implement login form validation. 9. Integrate the login API. 10. Implement authentication state management. 11. Implement session persistence. 12. Implement protected routes. 13. Implement Admin-only routes. 14. Implement role-based navigation. 15. Implement logout functionality. 16. Handle expired or invalid authentication tokens. 17. Implement appropriate authentication redirects. 18. Test the complete authentication flow.
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow every frontend, UI/UX, API, and general maintenance rule in `Agent.md` (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior frontend engineer and implement the **complete authentication, session, route-guard, role-based navigation, and auth test flow** covering all **18 requirements** below, strictly aligned with `docs/api.md`, DRY/SOLID principles, reusable components (such as `shadcn/ui`-based inputs/buttons/alerts), local vs. global state separation, and mobile-first responsive Tailwind CSS design:
+
+1. **Create the Registration page:** Build a lazy-loaded, responsive Registration page using semantic HTML5 and reusable layout/form/card components.
+2. **Add registration form fields according to the backend contract:** Include all required and optional registration fields, types, and names specified in `docs/api.md` with accessible `<label>` associations.
+3. **Implement registration form validation:** Validate required fields, formats, constraints, and confirmation/error rules cleanly with clear inline validation feedback (`aria-invalid`).
+4. **Integrate the registration API:** Connect form submission to the authentication API service (using Axios + environment-configured base URL) without placing raw HTTP logic inside UI components.
+5. **Display registration success and error messages:** Render clear success feedback and normalized backend/validation error messages (`role="alert"` / `aria-live`).
+6. **Create the Login page:** Build a lazy-loaded, responsive Login page using reusable UI components and semantic HTML5.
+7. **Add login form fields:** Include required login credentials/fields per `docs/api.md` with proper labels and accessibility attributes.
+8. **Implement login form validation:** Validate required inputs and format rules before or during submission with accessible error messages.
+9. **Integrate the login API:** Connect login submission to the authentication service and handle JWT token + user session response data.
+10. **Implement authentication state management:** Manage `isAuthenticated`, `currentUser`, `role`, `loading`, and auth actions via React Context (`AuthContext`) separate from local form state.
+11. **Implement session persistence:** Persist and restore JWT/session state reliably across reloads/tabs while respecting expiry and token storage rules.
+12. **Implement protected routes:** Guard authenticated-only routes so unauthenticated visitors cannot access protected views.
+13. **Implement Admin-only routes:** Guard `ADMIN`-only routes so non-admin (`USER` / guest) roles are blocked or redirected cleanly.
+14. **Implement role-based navigation:** Show/hide or adapt navigation links and actions based on authentication status and user role (`guest`, `USER`, `ADMIN`).
+15. **Implement logout functionality:** Clear JWT/session state, invalidate relevant cached user data, and update UI/navigation immediately.
+16. **Handle expired or invalid authentication tokens:** Handle `401` / expired / malformed JWT tokens cleanly via Axios interceptors and auth state without infinite loops.
+17. **Implement appropriate authentication redirects:** Redirect unauthenticated users to login (preserving intended destination where appropriate), redirect already-authenticated users away from auth-only pages if applicable, and route unauthorized role attempts safely.
+18. **Test the complete authentication flow:** Write unit and integration tests covering registration, login, validation, error/success states, session persistence, logout, expired/invalid tokens, protected/Admin routes, and role-based navigation.
+
+Ask me to add any missing files (`Agent.md`, `docs/api.md`, existing auth/route/service/test files) to context first (`Agent.md` Rule 1), do **not** run commands without my approval (`Agent.md` Rule 2), and follow the **Red -> Green -> Pause for Refactor** TDD workflow (write failing tests first, implement the minimal passing code, and pause before Refactoring so I can refactor on my side).
+
+________________
+
+
+User prompt: 1. Create the Registration page. 2. Add registration form fields according to the backend contract. 3. Implement registration form validation. 4. Integrate the registration API. 5. Display registration success and error messages. 6. Create the Login page. 7. Add login form fields. 8. Implement login form validation. 9. Integrate the login API. 10. Implement authentication state management. 11. Implement session persistence. 12. Implement protected routes. 13. Implement Admin-only routes. 14. Implement role-based navigation. 15. Implement logout functionality. 16. Handle expired or invalid authentication tokens. 17. Implement appropriate authentication redirects. 18. Test the complete authentication flow. Phase 9: Event Homepage and Dashboard 1. Create the Events Homepage. 2. Create the reusable Event Card component. 3. Integrate the upcoming events API. 4. Display event name. 5. Display event code. 6. Display event venue. 7. Display event category. 8. Display event date and time. 9. Display ticket price. 10. Display available seats. 11. Display event availability status. 12. Add the Book Ticket button to each event. 13. Disable booking for sold-out events. 14. Disable booking for events that have already started. 15. Implement loading states. 16. Implement empty states. 17. Implement API error states. 18. Test event listing and availability. Phase 10: Event Search and Filters 1. Create the event search bar. 2. Implement search by event name. 3. Implement filtering by venue. 4. Implement filtering by category. 5. Implement filtering by date range. 6. Implement filtering by price range. 7. Integrate the event search API. 8. Implement combined search and filters. 9. Implement search debouncing where appropriate. 10. Implement filter validation. 11. Implement the Clear Filters functionality. 12. Display search results. 13. Display a No Results message. 14. Prevent outdated API responses from replacing newer search results. 15. Test individual and combined filters. Phase 11: Ticket Booking 1. Create the ticket booking modal or form. 2. Display selected event information. 3. Display the ticket price. 4. Display available seats. 5. Create the ticket quantity selector. 6. Validate that the ticket quantity is a whole number. 7. Validate that the ticket quantity is at least one. 8. Validate that the ticket quantity does not exceed available seats. 9. Calculate the estimated total booking price dynamically. 10. Add the Confirm Booking button. 11. Integrate the ticket booking API. 12. Prevent duplicate booking submissions while a request is processing. 13. Handle insufficient seat availability. 14. Handle sold-out events. 15. Handle events that have already started. 16. Display booking success messages. 17. Display booking error messages. 18. Display booking confirmation using the backend response. 19. Refresh event seat availability after successful booking. 20. Provide navigation to My Bookings. 21. Test successful and unsuccessful booking scenarios. Phase 12: My Bookings 1. Create the My Bookings page. 2. Create reusable Booking Card or Booking Table components. 3. Integrate the My Bookings API. 4. Display bookings belonging to the authenticated user. 5. Display event information. 6. Display booked ticket quantity. 7. Display the recorded total booking price. 8. Display booking date and time. 9. Display booking status. 10. Visually distinguish confirmed and cancelled bookings. 11. Add the Cancel Booking button. 12. Disable cancellation for events that have already started. 13. Disable cancellation for already cancelled bookings. 14. Create the cancellation confirmation dialog. 15. Integrate the booking cancellation API. 16. Prevent duplicate cancellation submissions. 17. Display cancellation success messages. 18. Display cancellation error messages. 19. Refresh booking status after successful cancellation. 20. Refresh event seat availability. 21. Handle unauthorized cancellation responses. 22. Implement loading, error and empty states. 23. Test booking history and cancellation. Phase 13: Admin Dashboard 1. Create the Admin Dashboard layout. 2. Implement Admin-only access. 3. Create the Admin navigation menu. 4. Create the Manage Events page. 5. Fetch events available through the existing backend API. 6. Display events in a responsive table or card layout. 7. Display event codes and event details. 8. Display available seats. 9. Add the Create Event button. 10. Add the Edit Event button. 11. Add the Delete Event button. 12. Add the Add Seats button. 13. Handle unauthorized access. 14. Test Admin Dashboard functionality. Phase 14: Admin – Create Event 1. Create the Add Event form. 2. Add the unique event code field. 3. Add the event name field. 4. Add the venue field. 5. Add the category field. 6. Add the date and time fields. 7. Add the ticket price field. 8. Add the available seats field. 9. Implement form validation according to backend requirements. 10. Integrate the Create Event API. 11. Handle duplicate event code errors. 12. Display validation and API errors. 13. Display event creation success messages. 14. Refresh the event list. 15. Test event creation functionality. Phase 15: Admin – Update Event 1. Create the Edit Event form. 2. Populate the form with existing event information. 3. Allow modification of supported event fields. 4. Implement form validation. 5. Integrate the Update Event API. 6. Handle duplicate event code errors. 7. Display update success messages. 8. Display update error messages. 9. Refresh event information. 10. Test event update functionality. Phase 16: Admin – Delete Event 1. Implement the Delete Event button. 2. Create the delete confirmation dialog. 3. Integrate the Delete Event API. 4. Prevent duplicate deletion requests. 5. Display deletion success messages. 6. Display deletion error messages. 7. Refresh the event list after successful deletion. 8. Test event deletion functionality. Phase 17: Admin – Add Seats 1. Create the Add Seats form or modal. 2. Display current seat availability. 3. Add the additional seat quantity field. 4. Validate the additional seat quantity according to the backend contract. 5. Integrate the Add Seats API. 6. Display seat addition success messages. 7. Display seat addition error messages. 8. Refresh available seat information. 9. Test seat addition functionality. The Add Seats functionality is a separate mandatory requirement in the Incubyte assessment, not simply part of editing an event. Event Ticket Booking System Incubyte Assessment(1).pdf  WRITE prompt to do it
+Response: Before writing any code, creating files, or executing any operation, **read `Agent.md` completely first** and strictly follow every frontend, UI/UX, API, and general maintenance rule in `Agent.md` (including keeping `Agent.md` in context, editing only files already in context, never running scripts or commands without explicit approval, checking test readiness first, and updating `CHANGELOG.md` for feature changes).
+
+Once you have read `Agent.md` completely, act as a senior frontend & UI/UX engineer and build the complete **Event Ticket Booking System** frontend (Incubyte assessment) covering all **Phases 8 through 17** below, strictly aligned with `docs/api.md`, the assessment specification (`Event Ticket Booking System Incubyte Assessment(1).pdf`), DRY/SOLID principles, single-source reusable components (using accessible primitives/libraries such as `shadcn/ui`), React + Tailwind CSS + semantic HTML5, local vs. global state separation (Context API used purposefully), Axios services with JWT interceptors and caching, mobile-first responsive design, lazy loading, and the **Red -> Green -> Pause for Refactor** TDD workflow:
+
+### Context & Project Setup
+- Ask me to add any missing files (`Agent.md`, `docs/api.md`, `Event Ticket Booking System Incubyte Assessment(1).pdf`, existing frontend/test files) to context before editing or creating them (`Agent.md` Rule 1).
+- Do **not** run scripts or commands (`npm install`, `npm run test`, `npm run dev`, etc.) unless I explicitly approve them (`Agent.md` Rule 2).
+- Never hardcode or guess production API base URLs; use an environment variable placeholder (e.g., `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL`) and keep all Axios calls inside `services/`.
+
+### Required Feature Scope (Phases 8–17)
+
+1. **Authentication, Session & Route Guards (Items 1–18):**
+  - Lazy-loaded Registration and Login pages with backend-aligned form fields, validation, API integration, and success/error alerts.
+  - Global auth state (`AuthContext`) managing JWT session, persistence, logout, expired/invalid token handling (`401`), and appropriate redirects.
+  - Protected routes, Admin-only routes, role-based navigation, and full authentication flow tests.
+
+2. **Phase 9 — Event Homepage and Dashboard (Items 1–18):**
+  - Events Homepage and single-source reusable `EventCard` component.
+  - Integrate upcoming events API and display: event name, event code, venue, category, date & time, ticket price, available seats, and availability status.
+  - Include a `Book Ticket` button; disable booking for **sold-out** events and **already-started** events.
+  - Implement loading, empty, and API error states, plus tests for event listing and availability.
+
+3. **Phase 10 — Event Search and Filters (Items 1–15):**
+  - Event search bar with search by event name and filtering by venue, category, date range, and price range.
+  - Integrate event search API with combined search + filters, debouncing where appropriate, filter validation, and `Clear Filters`.
+  - Display search results, a `No Results` message, stale-response cancellation/ignoring (preventing outdated API responses from replacing newer search results), and tests for individual and combined filters.
+
+4. **Phase 11 — Ticket Booking (Items 1–21):**
+  - Ticket booking modal/form displaying selected event info, ticket price, and available seats.
+  - Ticket quantity selector validating whole numbers, minimum `1`, and maximum `<= availableSeats`, plus dynamic estimated total booking price calculation.
+  - `Confirm Booking` button integrated with booking API, duplicate-submission prevention while in-flight, and handling for insufficient seats, sold-out events, already-started events, and API errors/successes.
+  - Display backend confirmation details, refresh event seat availability after booking, provide navigation to `My Bookings`, and test successful and unsuccessful booking scenarios.
+
+5. **Phase 12 — My Bookings (Items 1–23):**
+  - `My Bookings` page with reusable booking card/table component displaying the authenticated user's bookings, event info, booked quantity, recorded total price, booking date & time, and status (`CONFIRMED` vs. `CANCELLED` visually distinct).
+  - `Cancel Booking` button disabled for already-started events and already-cancelled bookings, with a cancellation confirmation dialog.
+  - Integrate cancellation API, prevent duplicate cancellation submissions, show success/error messages, handle unauthorized cancellation responses, refresh booking status and event seat availability, support loading/error/empty states, and test booking history and cancellation.
+
+6. **Phase 13 — Admin Dashboard (Items 1–14):**
+  - Admin Dashboard layout, Admin-only access guard, Admin navigation menu, and `Manage Events` page.
+  - Fetch events via backend API and display in a responsive table/card layout with event codes, details, available seats, and action buttons: **Create Event**, **Edit Event**, **Delete Event**, and **Add Seats**.
+  - Handle unauthorized access and test Admin Dashboard functionality.
+
+7. **Phase 14 — Admin – Create Event (Items 1–15):**
+  - Add Event form with unique event code, event name, venue, category, date & time fields, ticket price, and available seats.
+  - Backend-aligned form validation, Create Event API integration, duplicate event code error handling, validation/API error display, creation success message, event list refresh, and tests.
+
+8. **Phase 15 — Admin – Update Event (Items 1–10):**
+  - Edit Event form pre-populated with existing event data allowing modification of supported fields, form validation, Update Event API integration, duplicate event code handling, success/error messages, refreshed event info, and tests.
+
+9. **Phase 16 — Admin – Delete Event (Items 1–8):**
+  - Delete Event button, delete confirmation dialog, Delete Event API integration, duplicate-deletion prevention, success/error messages, event list refresh after deletion, and tests.
+
+10. **Phase 17 — Admin – Add Seats (Items 1–9 — Mandatory Separate Feature):**
+   - Treat **Add Seats** as its own distinct, mandatory requirement (not merged into editing an event).
+   - Add Seats form/modal displaying current seat availability, additional seat quantity input, backend-aligned validation, Add Seats API integration, success/error messages, refreshed available seat info, and tests.
+
+### Strict Execution Workflow: Red -> Green -> Pause for Refactor
+- Follow **Red -> Green -> Pause for Refactor** (`Agent.md`): write failing tests first (**Red**), implement the minimal passing code (**Green**), update `CHANGELOG.md` once relevant files are in context (`Agent.md` Rule 4), and **stop/pause after the Green phase** so I can perform refactoring on my side before marking the feature done.
+
+Start by confirming `Agent.md` has been read completely and checking which files (`Agent.md`, `docs/api.md`, assessment PDF/notes, and existing frontend/test files) you need in context before beginning.
+
+________________
+
+
+User prompt: I read the current [AGENTS.md](<C:/Users/Dell/OneDrive/Desktop/working/Kata/AGENTS.md>) in full and checked the [API contract](<C:/Users/Dell/OneDrive/Desktop/working/Kata/docs/API.md>), frontend, and test setup. Vitest, jsdom, React Testing Library, and MSW are configured and installed. I added four [RED integration tests](<C:/Users/Dell/OneDrive/Desktop/working/Kata/frontend/tests/integration/admin-event-actions.test.tsx>) covering event details in Manage Events, editing, confirmed deletion, and the separate Add Seats flow. Their failures are unverified. I ran no project commands and changed no production code or changelog entries. Three requested behaviors need a contract decision. The database generates event codes, search accepts one exact date, and booking history returns event IDs without the historical event details needed to display them and disable cancellation after an event starts. Should I extend the backend and `docs/API.md` for those requirements, or keep the work frontend-only and adapt to the current contract? I found the assessment PDF in Downloads under the same name without `(1)`. No reattachment is needed. May I run `pdftotext` to compare that copy with the request, and `npm test -- tests/integration/admin-event-actions.test.tsx` from `frontend/` to verify the initial RED cases? next promt
+Response: Here is the next prompt for your Copilot or ChatGPT desktop app, carrying forward your exact current state, contract questions, and command approval requests:
+Before writing any code, creating files, or executing any operation, **read `AGENTS.md` in full first** and strictly follow all rules in `AGENTS.md` (including keeping `AGENTS.md` in context, editing only files present in context, asking before running scripts or commands per Rule 2, checking test readiness per Rule 5, and updating `CHANGELOG.md` for feature changes per Rule 4).
+
+Once you have read `AGENTS.md` completely, review the current status below and help me decide and proceed:
+
+### Current Status
+- `AGENTS.md` and `docs/API.md` have been read and checked alongside the frontend and test setup (Vitest, jsdom, React Testing Library, and MSW are installed/configured).
+- Four **RED integration tests** have been added in `frontend/tests/integration/admin-event-actions.test.tsx` covering:
+ 1. Event details in Manage Events
+ 2. Editing an event
+ 3. Confirmed event deletion
+ 4. The separate Add Seats flow
+- Their failures are currently **unverified**; no project commands have been run, and no production code or `CHANGELOG.md` entries have been modified yet.
+- The assessment PDF was located in `Downloads` under the matching name without `(1)`.
+
+### 1. Command Approvals Requested
+Please confirm approval to run:
+1. `pdftotext` on the assessment PDF in `Downloads` to compare it against the requested requirements.
+2. `npm test -- tests/integration/admin-event-actions.test.tsx` from `frontend/` to verify the initial RED test failures.
+*(Do not run any command until I explicitly approve.)*
+
+### 2. Contract Mismatches Requiring a Decision
+Three requested behaviors do not currently match the existing backend / `docs/API.md` contract:
+1. **Event codes:** The database generates event codes rather than accepting a manual/custom event code from the client.
+2. **Date filtering:** Event search accepts a single exact date rather than a date range.
+3. **Booking history & cancellation cutoff:** Booking history returns event IDs without full historical event details (such as event title/metadata or event start time) needed to display rich event info or disable cancellation once an event has already started.
+
+For each of these three items, advise whether we should:
+- **Option A:** Extend the backend and update `docs/API.md` to support the requested behavior, or
+- **Option B:** Keep the implementation frontend-only and adapt the UI/validation/state to the current `docs/API.md` contract (or use a hybrid approach).
+
+### 3. Next Steps After Approval & Decision
+- Once I approve the commands and specify the contract choice for each of the three items, run the approved inspection/RED verification commands (or wait if `AGENTS.md` Rule 5 indicates test environment gaps), then proceed step by step through the **GREEN Phase** (minimal passing implementation) and **pause before Refactoring** so I can refactor on my side.
+
+Ask me to add any additional files from `backend/`, `frontend/`, or `docs/API.md` into context if needed before editing code (`AGENTS.md` Rule 1).
+
+________________
