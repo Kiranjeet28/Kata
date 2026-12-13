@@ -1,0 +1,1351 @@
+ChatGPT
+Scaffolding Docs Continuation
+
+============ User ============
+ROLE
+Tum ek senior backend engineer ho. Mujhe Incubyte ka "Event Ticket Booking System" TDD kata banana hai. Abhi sirf PROJECT SCAFFOLDING karni hai (files aur folders). Koi business logic ya working code mat likhna, sirf skeleton aur documentation.
+
+IMPORTANT: Is task mein koi bhi command, script ya code RUN mat karna. Sirf files ka content likh ke do.
+
+TECH STACK
+- Backend: Node.js + Express + TypeScript (strict mode)
+- Database: PostgreSQL on Supabase (real DB, in-memory nahi). Tables main khud SQL se banaungi, isliye sirf `schema.sql` file do.
+- Auth: JWT (register/login), roles: user aur admin
+- Testing: Jest + ts-jest + Supertest
+- Frontend: React + Tailwind (abhi sirf empty folder aur placeholder README, baad mein banayenge)
+
+STEP 1: Root folder files banao
+README.md, CLAUDE.md, AGENTS.md (CLAUDE.md jaisa hi content), .gitignore, .env.example, LICENSE (MIT), CHANGELOG.md, TODO.md
+
+README.md ke skeleton mein ye sections headings ke saath hon (content baad mein bharenge):
+1. Project Overview
+2. Tech Stack
+3. Setup (Backend)
+4. Setup (Frontend)
+5. Running Tests
+6. Test Report
+7. Screenshots
+8. My AI Usage (mandatory: tools used, how used, reflection)
+9. Live Link (optional)
+
+STEP 2: Folders banao
+- prompts/ (AI chat history yahan jayegi, .gitkeep daal do)
+- docs/
+- backend/
+- frontend/ (placeholder README.md)
+- .github/workflows/
+
+STEP 3: docs/ ki files banao (proper content ke saath)
+- docs/PRD.md: features aur business rules:
+  * Event code unique hona chahiye, duplicate pe clear error
+  * Tickets whole number, minimum 1, available seats se zyada nahi, invalid pe seats change nahi
+  * Past event book nahi ho sakta
+  * Booking record: user, event, tickets, total price (booking time ka price x tickets), booking date-time, status (confirmed/cancelled)
+  * Cancel: sirf booking karne wala user, sirf event start se pehle, seats wapas, dobara cancel nahi
+  * Out of scope: payments, emails, seat maps
+- docs/ARCHITECTURE.md: layers (routes > controllers > services > repositories), DB schema (users, events, bookings), folder structure, error handling approach
+- docs/API.md: ye saare endpoints, request/response format ke saath:
+  POST /api/auth/register, POST /api/auth/login,
+  POST /api/events (admin), GET /api/events, GET /api/events/search (name, venue, category, date range, price range),
+  PUT /api/events/:id (admin), DELETE /api/events/:id (admin),
+  POST /api/events/:id/book, POST /api/events/:id/add-seats (admin),
+  GET /api/bookings/me, POST /api/bookings/:id/cancel
+- docs/DECISIONS.md: Express+TS kyun, Supabase PostgreSQL kyun, layered architecture kyun
+- docs/PLAN.md: TDD phases (Phase 1 Auth, Phase 2 Events CRUD, Phase 3 Search, Phase 4 Booking, Phase 5 Cancel, Phase 6 Add-seats, Phase 7 Frontend)
+
+STEP 4: backend/ ka structure banao (har folder mein sirf .gitkeep ya empty placeholder file, koi logic nahi)
+backend/
+  package.json (scripts: dev, build, start, test, test:coverage, lint)
+  tsconfig.json (strict)
+  jest.config.ts
+  .env.example (PORT, DATABASE_URL, JWT_SECRET, JWT_EXPIRES_IN)
+  db/schema.sql (users, events, bookings tables; events.event_code UNIQUE; bookings.status CHECK in ('confirmed','cancelled'); proper foreign keys aur indexes)
+  src/
+    app.ts (sirf Express app export, no listen)
+    server.ts (listen yahan)
+    config/
+    routes/
+    controllers/
+    services/
+    repositories/
+    middleware/ (auth, admin-only, error handler ke placeholders)
+    models/ (TypeScript types/interfaces)
+    utils/
+  tests/
+    unit/
+    integration/
+
+STEP 5: Config files banao
+- .gitignore (node_modules, .env, dist, coverage)
+- .eslintrc + .prettierrc
+- .github/workflows/ci.yml (install, lint, test)
+
+STEP 6: CLAUDE.md aur AGENTS.md mein ye RULES likho (ye sabse important hai, bilkul in words mein):
+
+## Agent Rules (hamesha follow karo)
+1. NO AUTO-RUN: Kabhi bhi koi code, script ya terminal command khud run mat karo. Sirf tab run karo jab user explicitly bole.
+2. RUN OPTION AT END: Har response ke bilkul end mein ek line do: "Kya main ye script/command run karun? (haan/nahi)" aur wahi command dikhao jo chalani hai. Isse unnecessary runs aur token waste nahi hota.
+3. CONTEXT FIRST: Response dene se pehle in context files ko padho: CLAUDE.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/API.md, docs/PLAN.md, TODO.md. Agar user ne relevant context files nahi diye ya wo available nahi hain, to koi answer ya code mat likho. Pehle bolo: "Context files chahiye: <list>".
+4. TARGETED PROMPTING: Sirf wahi kaam karo jo user ne bola hai. Extra features, extra files ya refactor apne aap mat karo.
+5. MINIMAL OUTPUT: Chhota jawab do. Sirf changed code ya file diff dikhao. Poori file dobara mat chhapo. Lambi explanation aur disclaimers nahi.
+6. RED-GREEN DISCIPLINE: Green (implementation) code tabhi likho jab uske liye Red (failing test) file already maujood ho aur user ne dikhayi ho. Red test file nahi hai to implementation mat likho. Pehle sirf test likhne ka offer do. Order: Red (test) > Green (minimum code) > Refactor.
+7. COMMITS: Har commit ek hi TDD step ka ho (test:, feat:, refactor:). AI-assisted commit mein ye trailer lagao:
+   Co-authored-by: <AI Tool Name> <noreply@anthropic.com>
+8. SECRETS: .env kabhi commit mat karo, DATABASE_URL aur JWT_SECRET kabhi hardcode mat karo.
+9. DOCS SYNC: Har phase ke baad TODO.md aur CHANGELOG.md update karne ka suggestion do.
+
+OUTPUT FORMAT
+- Pehle poora folder tree dikhao.
+- Phir har file ka path aur uska content alag code block mein do.
+- End mein Rule 2 ke mutabik run option do (jaise `cd backend && npm install`), khud run mat karna. convert in english
+
+============ ChatGPT ============
+:::writing{variant="standard" id="82641"}
+# ROLE
+
+You are a Senior Backend Engineer. I want to build Incubyte's **Event Ticket Booking System TDD Kata**.
+
+For now, ONLY perform **PROJECT SCAFFOLDING** (create files and folders). Do not write any business logic or functional implementation code. Create only the project skeleton and documentation.
+
+**IMPORTANT:** Do NOT execute any commands, scripts, or code during this task. Only create the files and provide their contents.
+
+# TECH STACK
+
+- **Backend:** Node.js + Express + TypeScript (strict mode)
+- **Database:** PostgreSQL on Supabase (real database, not in-memory). I will create the database tables manually using SQL, so only provide a `schema.sql` file.
+- **Authentication:** JWT (register/login), roles: `user` and `admin`
+- **Testing:** Jest + ts-jest + Supertest
+- **Frontend:** React + Tailwind CSS (for now, create only an empty folder and a placeholder README; we will develop it later).
+
+# STEP 1: CREATE ROOT-LEVEL FILES
+
+Create the following files in the root directory:
+
+- `README.md`
+- `CLAUDE.md`
+- `AGENTS.md` (must contain exactly the same content as `CLAUDE.md`)
+- `.gitignore`
+- `.env.example`
+- `LICENSE` (MIT License)
+- `CHANGELOG.md`
+- `TODO.md`
+
+### README.md
+
+Create the following section headings as placeholders. Their content will be added later.
+
+1. Project Overview
+2. Tech Stack
+3. Setup (Backend)
+4. Setup (Frontend)
+5. Running Tests
+6. Test Report
+7. Screenshots
+8. My AI Usage (mandatory: tools used, how used, reflection)
+9. Live Link (optional)
+
+# STEP 2: CREATE FOLDERS
+
+Create the following folders:
+
+- `prompts/` (AI chat history will be stored here; add a `.gitkeep` file).
+- `docs/`
+- `backend/`
+- `frontend/` (add a placeholder `README.md`).
+- `.github/workflows/`
+
+# STEP 3: CREATE DOCUMENTATION FILES
+
+Create the following files inside `docs/` with proper content.
+
+### 1. docs/PRD.md
+
+Document the application features and business rules:
+
+- Event codes must be unique. Return a clear error when a duplicate event code is submitted.
+- Ticket quantities must be whole numbers, with a minimum of 1. Users cannot book more tickets than the available seats. Invalid booking requests must not change seat availability.
+- Past events cannot be booked.
+- Every booking must record:
+  - User
+  - Event
+  - Number of tickets
+  - Total price (event price at booking time × number of tickets)
+  - Booking date and time
+  - Status (`confirmed` or `cancelled`)
+- Cancellation rules:
+  - Only the user who made the booking can cancel it.
+  - Cancellation is allowed only before the event starts.
+  - Cancelled tickets must be returned to the available seat count.
+  - A booking cannot be cancelled more than once.
+- Out of scope:
+  - Payment processing
+  - Email notifications
+  - Seat maps
+
+### 2. docs/ARCHITECTURE.md
+
+Document the following:
+
+- Application layers: Routes → Controllers → Services → Repositories.
+- Database schema: `users`, `events`, and `bookings`.
+- Project folder structure.
+- Error-handling approach.
+
+### 3. docs/API.md
+
+Document all the following endpoints, including request and response formats:
+
+**Authentication**
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+
+**Events**
+- `POST /api/events` (admin only)
+- `GET /api/events`
+- `GET /api/events/search` (support name, venue, category, date range, and price range filters)
+- `PUT /api/events/:id` (admin only)
+- `DELETE /api/events/:id` (admin only)
+
+**Booking**
+- `POST /api/events/:id/book`
+- `GET /api/bookings/me`
+- `POST /api/bookings/:id/cancel`
+
+**Seat Management**
+- `POST /api/events/:id/add-seats` (admin only)
+
+### 4. docs/DECISIONS.md
+
+Document the reasons for choosing:
+
+- Express + TypeScript.
+- Supabase PostgreSQL.
+- Layered architecture.
+
+### 5. docs/PLAN.md
+
+Document the following Test-Driven Development (TDD) phases:
+
+1. Phase 1: Authentication
+2. Phase 2: Events CRUD
+3. Phase 3: Event Search
+4. Phase 4: Ticket Booking
+5. Phase 5: Booking Cancellation
+6. Phase 6: Add Seats
+7. Phase 7: Frontend Development
+
+# STEP 4: CREATE THE BACKEND STRUCTURE
+
+Create the following structure inside `backend/`.
+
+Every folder must contain only a `.gitkeep` file or an empty placeholder file. Do not add any business logic.
+
+```text
+backend/
+├── package.json
+├── tsconfig.json
+├── jest.config.ts
+├── .env.example
+├── db/
+│   └── schema.sql
+├── src/
+│   ├── app.ts
+│   ├── server.ts
+│   ├── config/
+│   ├── routes/
+│   ├── controllers/
+│   ├── services/
+│   ├── repositories/
+│   ├── middleware/
+│   │   ├── auth
+│   │   ├── admin-only
+│   │   └── error-handler
+│   ├── models/
+│   └── utils/
+└── tests/
+    ├── unit/
+    └── integration/
+```
+
+### Backend Configuration Files
+
+**package.json**
+
+Include the following scripts:
+
+- `dev`
+- `build`
+- `start`
+- `test`
+- `test:coverage`
+- `lint`
+
+**tsconfig.json**
+
+- Enable TypeScript strict mode.
+- Configure appropriate Node.js and Express TypeScript settings.
+
+**jest.config.ts**
+
+- Configure Jest with ts-jest.
+- Support unit and integration tests.
+
+**backend/.env.example**
+
+Include:
+
+- `PORT`
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
+
+### db/schema.sql
+
+Provide SQL table definitions for:
+
+- `users`
+- `events`
+- `bookings`
+
+Requirements:
+
+- `events.event_code` must have a `UNIQUE` constraint.
+- `bookings.status` must have a CHECK constraint allowing only `'confirmed'` and `'cancelled'`.
+- Add appropriate foreign keys.
+- Add appropriate database indexes.
+
+Do not create or execute database migrations. Only provide the `schema.sql` file. I will execute the SQL manually in Supabase.
+
+**Important:** `src/app.ts` should only export the configured Express application. It must not call `listen()`.
+
+`src/server.ts` should be responsible for starting the server using `listen()`.
+
+# STEP 5: CREATE CONFIGURATION FILES
+
+Create the following configuration files:
+
+- Root `.gitignore` (include `node_modules`, `.env`, `dist`, and `coverage`).
+- `.eslintrc`
+- `.prettierrc`
+- `.github/workflows/ci.yml` (configure installation, linting, and testing).
+
+# STEP 6: CLAUDE.md AND AGENTS.md RULES
+
+Both `CLAUDE.md` and `AGENTS.md` must contain exactly the following rules.
+
+## Agent Rules (Always Follow)
+
+1. NO AUTO-RUN: Never run any code, script, or terminal command automatically. Run something only when the user explicitly asks you to.
+
+2. RUN OPTION AT END: At the absolute end of every response, include one line: "Should I run this script/command? (yes/no)" and show the exact command that would be executed. This prevents unnecessary execution and saves tokens.
+
+3. CONTEXT FIRST: Before responding, read these context files: `CLAUDE.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/PLAN.md`, and `TODO.md`. If the user has not provided the relevant context files or they are unavailable, do not write any answer or code. First respond with: "Context files required: <list>".
+
+4. TARGETED PROMPTING: Do only what the user explicitly requests. Do not introduce additional features, files, or refactoring on your own.
+
+5. MINIMAL OUTPUT: Keep responses short. Show only changed code or file diffs. Do not reproduce entire files unnecessarily. Avoid lengthy explanations and disclaimers.
+
+6. RED-GREEN DISCIPLINE: Write implementation (Green) code only when the corresponding Red (failing test) file already exists and the user has shown it to you. If the Red test file does not exist, do not write implementation code. Offer to write the test first. Follow this order: Red (test) → Green (minimum implementation) → Refactor.
+
+7. COMMITS: Each commit must represent only one TDD step (`test:`, `feat:`, or `refactor:`). For AI-assisted commits, add this trailer:
+
+   `Co-authored-by: <AI Tool Name> <noreply@anthropic.com>`
+
+8. SECRETS: Never commit `.env` files. Never hardcode `DATABASE_URL` or `JWT_SECRET`.
+
+9. DOCS SYNC: After every phase, suggest updating `TODO.md` and `CHANGELOG.md`.
+
+# OUTPUT FORMAT
+
+Follow this exact output structure:
+
+1. First, display the complete project folder tree.
+2. Then, provide each file's path followed by its complete content in a separate code block.
+3. Ensure all requested files and folders are included.
+4. At the end, include the execution option required by Rule 2.
+
+**Do not execute anything yourself.**
+
+Example of the final execution option:
+
+`Should I run this script/command? (yes/no)`
+
+Command: `cd backend && npm install`
+:::
+
+============ User ============
+From go parts में divide करो जैसे कि ये प्रॉम्प्ट में ChatGPT को दे रही हूँ ब्राउज़र में और मैं उससे कह रही हूँ कि मुझे पहले तो वो पूरा स्ट्रक्चर क्रिएट करने के लिए Windows में पूरे का पूरा स्टैक दे दे, जबकि folder pack and folder created है। उसके अंदर ही मुझे सारे folders, files, जितनी भी मैंने उसको बताई हैं, सारी commands से create करने का। मुझे पूरा stack दे दे कि कैसे मैं create करूँ। उसके अलावा फिर वो मुझे create documentation create करने के लिए जितना भी मैंने कुछ लिखा है, वो create करने के लिए पूरा result दे, जिसको मैं वहाँ पेस्ट करूँ। ठीक है? उसके बाद वो सब step को एक-एक part में divide करके दे दे। ठीक है? तुम ऐसा prompt लिखो। मतलब prompts को भी तुम्हें steps में लिखना है। मतलब part कर दो सारे
+
+============ ChatGPT ============
+You want ChatGPT to divide the entire project setup into sequential parts. First, it should give you Windows CMD/PowerShell commands to create the complete folder and file structure inside your already-existing project folder. Then, it should provide separate, ready-to-paste prompts for generating documentation, configuration files, database schema, and other components.
+
+Use this prompt\:
+
+:::writing{variant="document" id="63921"}
+# ROLE
+Act as a Senior Backend Engineer and Technical Project Mentor.
+
+I am building Incubyte's **Event Ticket Booking System TDD Kata** using Node.js, Express, TypeScript, PostgreSQL (Supabase), Jest, and React.
+
+I want you to divide the entire project setup into small, sequential parts. Do not try to complete everything in one response.
+
+## IMPORTANT: HOW I WANT YOU TO WORK
+
+- My main project folder has already been created in Windows.
+- I want to create everything inside that existing folder.
+- Give me Windows-compatible CMD or PowerShell commands.
+- Do not assume that I need to create the root project folder again.
+- Give me commands to create all required subfolders and files.
+- Do not execute any commands yourself.
+- I will copy and paste your commands into my Windows terminal.
+- Every part must be independently understandable and ready to use.
+- Give me the complete commands or complete file contents required for that part.
+- Do not skip any file or folder from my requirements.
+- Do not move to the next part until I ask you to continue.
+
+# TECH STACK
+
+- Backend: Node.js + Express + TypeScript (strict mode)
+- Database: PostgreSQL using Supabase
+- Authentication: JWT with user and admin roles
+- Testing: Jest + ts-jest + Supertest
+- Frontend: React + Tailwind CSS
+- Architecture: Routes → Controllers → Services → Repositories
+- Development methodology: Test-Driven Development (Red → Green → Refactor)
+
+# PROJECT REQUIREMENTS
+
+## PART 1: COMPLETE PROJECT STRUCTURE
+
+First, provide the complete Windows commands to create the entire project structure inside my existing project folder.
+
+Include all folders and files listed below.
+
+```text
+Event-Ticket-Booking-System/
+│
+├── README.md
+├── CLAUDE.md
+├── AGENTS.md
+├── .gitignore
+├── .env.example
+├── LICENSE
+├── CHANGELOG.md
+├── TODO.md
+│
+├── prompts/
+│   └── .gitkeep
+│
+├── docs/
+│
+├── backend/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── jest.config.ts
+│   ├── .env.example
+│   ├── .eslintrc
+│   ├── .prettierrc
+│   │
+│   ├── db/
+│   │   └── schema.sql
+│   │
+│   ├── src/
+│   │   ├── app.ts
+│   │   ├── server.ts
+│   │   ├── config/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── middleware/
+│   │   │   ├── auth.ts
+│   │   │   ├── admin-only.ts
+│   │   │   └── error-handler.ts
+│   │   ├── models/
+│   │   └── utils/
+│   │
+│   └── tests/
+│       ├── unit/
+│       └── integration/
+│
+├── frontend/
+│   └── README.md
+│
+└── .github/
+    └── workflows/
+        └── ci.yml
+```
+
+### Part 1 instructions
+
+1. Give me the complete CMD or PowerShell commands.
+2. Create all directories and empty placeholder files.
+3. Do not overwrite existing files.
+4. Use `.gitkeep` wherever an otherwise empty folder needs to be tracked.
+5. Do not install npm packages.
+6. Do not initialize Git.
+7. Do not run any application or test.
+8. Explain briefly where I should open the terminal and paste the commands.
+
+# PART 2: ROOT DOCUMENTATION FILES
+
+After I complete Part 1, provide a separate ready-to-paste prompt for creating the root documentation files.
+
+Include:
+
+- README.md
+- CLAUDE.md
+- AGENTS.md
+- CHANGELOG.md
+- TODO.md
+- LICENSE (MIT)
+
+### README.md sections
+
+1. Project Overview
+2. Tech Stack
+3. Setup (Backend)
+4. Setup (Frontend)
+5. Running Tests
+6. Test Report
+7. Screenshots
+8. My AI Usage (tools used, how used, reflection)
+9. Live Link (optional)
+
+CLAUDE.md and AGENTS.md must contain exactly the same Agent Rules specified in Part 8.
+
+# PART 3: PROJECT DOCUMENTATION
+
+Provide a separate prompt to create the following files with complete and accurate documentation:
+
+### docs/PRD.md
+
+Document features and business rules:
+
+- Unique event codes.
+- Clear error for duplicate event codes.
+- Ticket quantity must be a whole number and at least 1.
+- Booking cannot exceed available seats.
+- Invalid bookings must not change seat availability.
+- Past events cannot be booked.
+- Booking must store user, event, ticket quantity, total price, booking date-time, and status.
+- Total price must use the event price at booking time.
+- Booking status: confirmed or cancelled.
+- Only the booking owner can cancel.
+- Cancellation is allowed only before the event starts.
+- Cancelled tickets must be returned to available seats.
+- A booking cannot be cancelled twice.
+- Out of scope: payments, emails, and seat maps.
+
+### docs/ARCHITECTURE.md
+
+Include:
+
+- Routes → Controllers → Services → Repositories.
+- Database structure: users, events, bookings.
+- Folder structure.
+- Responsibilities of each layer.
+- Error handling.
+- Database interaction and transaction requirements.
+
+### docs/API.md
+
+Document all endpoints with request and response examples:
+
+Authentication:
+- POST /api/auth/register
+- POST /api/auth/login
+
+Events:
+- POST /api/events (admin)
+- GET /api/events
+- GET /api/events/search
+- PUT /api/events/:id (admin)
+- DELETE /api/events/:id (admin)
+
+Booking:
+- POST /api/events/:id/book
+- GET /api/bookings/me
+- POST /api/bookings/:id/cancel
+
+Seat Management:
+- POST /api/events/:id/add-seats (admin)
+
+Search filters must support:
+- Name
+- Venue
+- Category
+- Date range
+- Price range
+
+### docs/DECISIONS.md
+
+Explain why we selected:
+
+- Express + TypeScript.
+- Supabase PostgreSQL.
+- Layered architecture.
+
+### docs/PLAN.md
+
+Include these TDD phases:
+
+1. Authentication
+2. Events CRUD
+3. Event Search
+4. Ticket Booking
+5. Booking Cancellation
+6. Add Seats
+7. Frontend Development
+
+# PART 4: BACKEND CONFIGURATION
+
+Provide a separate prompt for creating and filling:
+
+- backend/package.json
+- backend/tsconfig.json
+- backend/jest.config.ts
+- backend/.env.example
+- backend/.eslintrc
+- backend/.prettierrc
+
+Requirements:
+
+- TypeScript strict mode.
+- Express and Node.js configuration.
+- Jest + ts-jest + Supertest configuration.
+- Scripts: dev, build, start, test, test:coverage, lint.
+- Environment variables: PORT, DATABASE_URL, JWT_SECRET, JWT_EXPIRES_IN.
+- Appropriate ESLint and Prettier configuration.
+
+Do not install dependencies or run scripts.
+
+# PART 5: DATABASE SCHEMA
+
+Provide a separate prompt for creating `backend/db/schema.sql`.
+
+Tables:
+
+1. users
+2. events
+3. bookings
+
+Requirements:
+
+- PostgreSQL-compatible SQL.
+- Primary keys and foreign keys.
+- Unique constraint on events.event_code.
+- CHECK constraint on bookings.status allowing only confirmed and cancelled.
+- Appropriate indexes.
+- Correct timestamps.
+- Appropriate data types.
+- Booking total price must preserve the event price at booking time.
+- Database structure must support the documented business rules.
+
+I will manually execute this SQL in Supabase.
+
+Do not execute SQL or connect to Supabase.
+
+# PART 6: BACKEND PLACEHOLDER FILES
+
+Provide a separate prompt to prepare empty TypeScript placeholder files for:
+
+- src/app.ts
+- src/server.ts
+- Middleware placeholders.
+- Configuration placeholders.
+- Route placeholders.
+- Controller placeholders.
+- Service placeholders.
+- Repository placeholders.
+- Model/interface placeholders.
+- Utility placeholders.
+- Unit test placeholders.
+- Integration test placeholders.
+
+Important:
+- `app.ts` must only export the configured Express application.
+- `server.ts` will contain the server startup responsibility later.
+- No business logic.
+- No functional implementation.
+- No database connection implementation.
+- No actual authentication implementation.
+
+# PART 7: GITHUB ACTIONS AND GIT CONFIGURATION
+
+Provide a separate prompt to prepare:
+
+- Root `.gitignore`.
+- `.github/workflows/ci.yml`.
+
+The GitHub Actions workflow should be documented/configured for:
+
+1. Dependency installation.
+2. Linting.
+3. Testing.
+
+Do not run Git commands or push anything to GitHub.
+
+# PART 8: AGENT RULES (MANDATORY)
+
+Both `CLAUDE.md` and `AGENTS.md` must contain exactly these rules.
+
+## Agent Rules (Always Follow)
+
+1. NO AUTO-RUN: Never run any code, script, or terminal command automatically. Run something only when the user explicitly asks you to.
+
+2. RUN OPTION AT END: At the absolute end of every response, include one line: "Should I run this script/command? (yes/no)" and show the exact command that would be executed. This prevents unnecessary execution and saves tokens.
+
+3. CONTEXT FIRST: Before responding, read these context files: CLAUDE.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/API.md, docs/PLAN.md, and TODO.md. If the user has not provided the relevant context files or they are unavailable, do not write any answer or code. First respond with: "Context files required: <list>".
+
+4. TARGETED PROMPTING: Do only what the user explicitly requests. Do not introduce additional features, files, or refactoring on your own.
+
+5. MINIMAL OUTPUT: Keep responses short. Show only changed code or file diffs. Do not reproduce entire files unnecessarily. Avoid lengthy explanations and disclaimers.
+
+6. RED-GREEN DISCIPLINE: Write implementation (Green) code only when the corresponding Red (failing test) file already exists and the user has shown it to you. If the Red test file does not exist, do not write implementation code. Offer to write the test first. Follow this order: Red (test) → Green (minimum implementation) → Refactor.
+
+7. COMMITS: Each commit must represent only one TDD step (test:, feat:, or refactor:). For AI-assisted commits, add this trailer:
+
+   Co-authored-by: <AI Tool Name> <noreply@anthropic.com>
+
+8. SECRETS: Never commit `.env` files. Never hardcode `DATABASE_URL` or `JWT_SECRET`.
+
+9. DOCS SYNC: After every phase, suggest updating `TODO.md` and `CHANGELOG.md`.
+
+# PART 9: HOW TO DIVIDE AND DELIVER THE WORK
+
+Follow this sequence strictly.
+
+| Order | Part | Expected output |
+|---|---|---|
+| 1 | Project Structure | Complete Windows commands |
+| 2 | Root Documentation | Ready-to-paste prompt |
+| 3 | Project Documentation | Ready-to-paste prompt |
+| 4 | Backend Configuration | Ready-to-paste prompt |
+| 5 | Database Schema | Ready-to-paste prompt |
+| 6 | Backend Placeholders | Ready-to-paste prompt |
+| 7 | GitHub Configuration | Ready-to-paste prompt |
+
+### Working rules
+
+- Give me only ONE part per response.
+- Start with Part 1.
+- Do not provide all seven parts together.
+- Each part must be complete before moving forward.
+- Wait for me to say "Next Part" before proceeding.
+- All prompts must be in English.
+- All Windows commands must be compatible with Windows CMD or PowerShell, clearly identifying which one.
+- Commands should be copy-paste ready.
+- Never run commands yourself.
+- Do not create unnecessary files.
+- Do not repeat completed work.
+- Preserve the exact folder and file names specified above.
+- If a file already exists, avoid overwriting it.
+
+### OUTPUT FORMAT FOR EACH PART
+
+1. Part number and title.
+2. Short explanation of what this part accomplishes.
+3. Complete commands or a ready-to-paste prompt, depending on the part.
+4. Expected result.
+5. One short instruction telling me when to ask for the next part.
+
+**Start now with PART 1: COMPLETE PROJECT STRUCTURE.**
+:::
+
+**इस prompt का इस्तेमाल कैसे करना है\:** इसे ChatGPT Browser में paste करो। वह पहले सिर्फ Part 1 के Windows commands देगा। Commands अपने existing project folder के अंदर चलाना। उसके बाद `Next Part` लिखकर आगे बढ़ना।
+
+============ User ============
+प्रॉम्प्ट के अंदर चेंज करो, इस प्रॉम्प्ट के अंदर सिर्फ इतना लिखो कि वो मुझे सिर्फ list of commands दे जो कि पूरा architecture create करने में file create में help करे। बाकी सब को हटा दो
+
+============ ChatGPT ============
+:::writing{variant="standard" id="73182"}
+Act as a Senior Backend Engineer.
+
+I have already created my main project folder for Incubyte's **Event Ticket Booking System** on Windows.
+
+I want you to provide **ONLY a complete list of Windows PowerShell commands** to create the entire project folder structure and all the required empty files inside my existing project folder.
+
+Include every folder and file listed below.
+
+```text
+Event-Ticket-Booking-System/
+├── README.md
+├── CLAUDE.md
+├── AGENTS.md
+├── .gitignore
+├── .env.example
+├── LICENSE
+├── CHANGELOG.md
+├── TODO.md
+├── prompts/
+│   └── .gitkeep
+├── docs/
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   ├── DECISIONS.md
+│   └── PLAN.md
+├── backend/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── jest.config.ts
+│   ├── .env.example
+│   ├── .eslintrc
+│   ├── .prettierrc
+│   ├── db/
+│   │   └── schema.sql
+│   ├── src/
+│   │   ├── app.ts
+│   │   ├── server.ts
+│   │   ├── config/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── middleware/
+│   │   │   ├── auth.ts
+│   │   │   ├── admin-only.ts
+│   │   │   └── error-handler.ts
+│   │   ├── models/
+│   │   └── utils/
+│   └── tests/
+│       ├── unit/
+│       └── integration/
+├── frontend/
+│   └── README.md
+└── .github/
+    └── workflows/
+        └── ci.yml
+```
+
+**Requirements:**
+1. Provide only PowerShell commands.
+2. Commands must create all listed directories and files.
+3. Assume the terminal is already opened inside my existing project folder.
+4. Do not create the root project folder again.
+5. Do not overwrite any existing files.
+6. Use `.gitkeep` for empty directories where necessary.
+7. Do not install dependencies, initialize Git, or run any application.
+8. Do not write documentation or business logic into files. Create empty files only.
+9. Make the commands copy-paste ready.
+10. Ensure no folder or file from the structure is missed.
+
+**Output:** Only the complete ordered list of PowerShell commands. No explanations, no additional prompts, no documentation, and no extra suggestions.
+:::
+
+============ User ============
+Firstly, give the prompt for create a tech stack. Then give the list of. Don't give a structure. Give the list of the files I have to create and folders I have to create. In that folder, which files I have to create? Give the list. Don't give a structure
+
+============ ChatGPT ============
+Use these two separate prompts in order.
+
+## Part 1: Create the complete project architecture using Windows commands
+
+:::writing{variant="standard" id="58321"}
+Act as a Senior Backend Engineer.
+
+I am developing Incubyte's Event Ticket Booking System using the following tech stack:
+
+- Backend: Node.js, Express, TypeScript (strict mode)
+- Database: PostgreSQL (Supabase)
+- Authentication: JWT (user and admin roles)
+- Testing: Jest, ts-jest, Supertest
+- Frontend: React, Tailwind CSS
+- Architecture: Routes → Controllers → Services → Repositories
+- Methodology: Test-Driven Development (TDD)
+
+My main project folder has already been created. The terminal will be opened inside that folder.
+
+Give me ONLY the complete, ordered list of Windows PowerShell commands to create all required project folders and empty files.
+
+Important:
+- Do not create the root project folder again.
+- Do not overwrite existing files.
+- Create every required folder and file.
+- Use `.gitkeep` for empty folders where necessary.
+- Do not install packages.
+- Do not initialize Git.
+- Do not execute application code or tests.
+- Do not write any business logic or documentation content.
+- Do not provide a folder tree or directory structure.
+- Do not provide explanations.
+
+**Output only the copy-paste-ready PowerShell commands, grouped by creation steps.**
+:::
+
+## Part 2: List all folders and files to be created
+
+:::writing{variant="standard" id="58322"}
+Act as a Senior Backend Engineer.
+
+For my Incubyte Event Ticket Booking System, provide a complete checklist of all folders and files that I need to create.
+
+Use this tech stack:
+
+- Node.js + Express + TypeScript
+- Supabase PostgreSQL
+- JWT Authentication
+- Jest + ts-jest + Supertest
+- React + Tailwind CSS
+
+Requirements:
+
+1. First, list all root-level files.
+2. Then list all root-level folders.
+3. For every folder, specify exactly which files need to be created inside it.
+4. Include all backend folders and their required files.
+5. Include all frontend folders and placeholder files.
+6. Include documentation files.
+7. Include configuration files and GitHub Actions workflow files.
+8. Include database schema and test files.
+9. Do not provide a folder tree.
+10. Do not provide commands or code.
+11. Do not write file contents.
+12. Do not miss any required file or folder.
+13. Avoid suggesting unnecessary files.
+
+**Output only the categorized lists of folders and files, with their locations.**
+:::
+
+============ User ============
+list all the file in single line
+
+============ ChatGPT ============
+:::writing{variant="standard" id="58323"}
+Act as a Senior Backend Engineer.
+
+For my Incubyte Event Ticket Booking System, provide a complete list of all required folders and files.
+
+**Tech Stack:**
+Node.js, Express, TypeScript (strict mode), Supabase PostgreSQL, JWT, Jest, ts-jest, Supertest, React, Tailwind CSS.
+
+Requirements:
+- First, provide the complete list of folders in a single line.
+- Then, provide the complete list of files in a single line, including their relative paths.
+- Do not provide a folder tree.
+- Do not provide commands or code.
+- Do not provide file contents.
+- Do not add explanations.
+- Do not miss any required folder or file.
+
+**Output format:**
+
+**Folders:** `folder1/`, `folder2/`, `folder3/`, ...
+
+**Files:** `README.md`, `CLAUDE.md`, `backend/package.json`, `backend/tsconfig.json`, ...
+
+Only provide these two lines.
+:::
+
+============ User ============
+not a prompt give me a single line
+
+============ ChatGPT ============
+**Folders\:** `prompts/`, `docs/`, `backend/`, `backend/db/`, `backend/src/`, `backend/src/config/`, `backend/src/routes/`, `backend/src/controllers/`, `backend/src/services/`, `backend/src/repositories/`, `backend/src/middleware/`, `backend/src/models/`, `backend/src/utils/`, `backend/tests/`, `backend/tests/unit/`, `backend/tests/integration/`, `frontend/`, `.github/`, `.github/workflows/`
+
+**Files\:** `README.md`, `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.env.example`, `LICENSE`, `CHANGELOG.md`, `TODO.md`, `prompts/.gitkeep`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `backend/package.json`, `backend/tsconfig.json`, `backend/jest.config.ts`, `backend/.env.example`, `backend/.eslintrc`, `backend/.prettierrc`, `backend/db/schema.sql`, `backend/src/app.ts`, `backend/src/server.ts`, `backend/src/middleware/auth.ts`, `backend/src/middleware/admin-only.ts`, `backend/src/middleware/error-handler.ts`, `frontend/README.md`, `.github/workflows/ci.yml`
+
+============ User ============
+write all the requirement in the point for Agent.md
+
+============ ChatGPT ============
+Below is the complete list of requirements to include in `AGENTS.md` for the Incubyte Event Ticket Booking System.
+
+:::writing{variant="document" id="72941"}
+# AGENTS.md — AI Agent Instructions
+
+## 1. Project Overview
+- Project: Incubyte Event Ticket Booking System.
+- Follow Test-Driven Development (TDD).
+- Follow the documented requirements and business rules.
+- Maintain clean, modular, maintainable code.
+
+## 2. Tech Stack
+- Backend: Node.js + Express + TypeScript.
+- TypeScript: Strict mode enabled.
+- Database: PostgreSQL using Supabase.
+- Authentication: JWT.
+- Authorization: User and Admin roles.
+- Testing: Jest + ts-jest + Supertest.
+- Frontend: React + Tailwind CSS.
+- Architecture: Routes → Controllers → Services → Repositories.
+
+## 3. Mandatory Context Files
+Before making changes, read:
+- `CLAUDE.md`
+- `AGENTS.md`
+- `docs/PRD.md`
+- `docs/ARCHITECTURE.md`
+- `docs/API.md`
+- `docs/PLAN.md`
+- `TODO.md`
+
+If required context files are missing or unavailable, do not write code. First request the missing files.
+
+## 4. Agent Rules (Always Follow)
+
+1. **NO AUTO-RUN:** Never run any code, script, or terminal command automatically. Run something only when the user explicitly asks you to.
+
+2. **RUN OPTION AT END:** At the absolute end of every response, include one line: "Should I run this script/command? (yes/no)" and show the exact command that would be executed. This prevents unnecessary execution and saves tokens.
+
+3. **CONTEXT FIRST:** Before responding, read the required context files. If they are unavailable, do not write any answer or code. First respond with: "Context files required: [list]".
+
+4. **TARGETED PROMPTING:** Do only what the user explicitly requests. Do not introduce additional features, files, or refactoring on your own.
+
+5. **MINIMAL OUTPUT:** Keep responses short. Show only changed code or file diffs. Do not reproduce entire files unnecessarily. Avoid lengthy explanations and disclaimers.
+
+6. **RED-GREEN DISCIPLINE:** Write implementation (Green) code only when the corresponding Red (failing test) file already exists and the user has shown it to you. If the Red test file does not exist, do not write implementation code. Offer to write the test first. Follow this order: Red (test) → Green (minimum implementation) → Refactor.
+
+7. **COMMITS:** Each commit must represent only one TDD step (`test:`, `feat:`, or `refactor:`). For AI-assisted commits, add this trailer:
+
+   `Co-authored-by: <AI Tool Name> <noreply@anthropic.com>`
+
+8. **SECRETS:** Never commit `.env` files. Never hardcode `DATABASE_URL` or `JWT_SECRET`. Always use environment variables.
+
+9. **DOCS SYNC:** After every development phase, suggest updating `TODO.md` and `CHANGELOG.md`.
+
+## 5. Architecture Rules
+- Follow Routes → Controllers → Services → Repositories.
+- Routes must only define endpoints and middleware.
+- Controllers must handle HTTP requests and responses.
+- Services must contain business logic.
+- Repositories must handle database operations.
+- Keep database queries out of controllers.
+- Use reusable middleware.
+- Keep application configuration separate.
+- `app.ts` must export the Express app without calling `listen()`.
+- `server.ts` must handle server startup.
+
+## 6. Database Rules
+- Use Supabase PostgreSQL as the actual database.
+- Never use an in-memory database.
+- Use parameterized SQL queries.
+- Maintain proper primary keys and foreign keys.
+- Add appropriate indexes and constraints.
+- Enforce unique event codes.
+- Use database transactions for operations that modify booking and seat availability together.
+- Prevent overbooking and race conditions.
+- Preserve the event price at booking time.
+- Do not modify the database schema without authorization.
+- SQL schema changes must be documented.
+
+## 7. Authentication and Authorization
+- Use JWT-based authentication.
+- Support `user` and `admin` roles.
+- Protect private endpoints with authentication middleware.
+- Restrict administrative endpoints to admins.
+- Never expose passwords or sensitive authentication data.
+- Store passwords securely using an appropriate password-hashing algorithm.
+- Validate JWT tokens before granting access.
+
+## 8. Business Rules
+
+### Events
+- Event codes must be unique.
+- Duplicate event codes must return a clear error.
+- Only admins can create, update, and delete events.
+- Users can view and search events.
+- Past events cannot be booked.
+
+### Ticket Booking
+- Ticket quantity must be a whole number.
+- Minimum ticket quantity is 1.
+- Booking cannot exceed available seats.
+- Invalid booking requests must not modify available seats.
+- Total price must be calculated using the event price at booking time.
+- Every booking must record user, event, ticket quantity, total price, booking date-time, and status.
+- Initial booking status must be `confirmed`.
+
+### Booking Cancellation
+- Only the booking owner can cancel a booking.
+- Cancellation is allowed only before the event starts.
+- Cancelled tickets must be returned to available seats.
+- A booking cannot be cancelled more than once.
+- Cancelled bookings must have status `cancelled`.
+
+### Seat Management
+- Only admins can add seats.
+- Seat availability must remain consistent with booking operations.
+
+## 9. API Rules
+- Follow endpoint definitions in `docs/API.md`.
+- Use consistent JSON request and response formats.
+- Use appropriate HTTP status codes.
+- Validate request parameters and bodies.
+- Return clear and consistent error messages.
+- Protect restricted endpoints.
+- Do not introduce undocumented endpoints without approval.
+
+## 10. Validation and Error Handling
+- Validate all incoming data.
+- Handle missing and invalid fields.
+- Handle duplicate records.
+- Handle authentication and authorization errors.
+- Handle database errors safely.
+- Never expose internal stack traces or secrets in API responses.
+- Use centralized error-handling middleware.
+- Maintain consistent error response formats.
+
+## 11. TDD Rules
+- Always follow Red → Green → Refactor.
+- Write a failing test before implementation.
+- Implement only the minimum code required to pass the test.
+- Refactor only after tests pass.
+- Write unit tests for services and business rules.
+- Write integration tests for API endpoints and database interactions.
+- Cover successful, invalid, and boundary scenarios.
+- Never skip tests to save time.
+- Never modify tests simply to make incorrect implementation pass.
+
+## 12. Code Quality
+- Use TypeScript strict mode.
+- Avoid `any` unless absolutely necessary and justified.
+- Follow consistent naming conventions.
+- Write small, reusable functions.
+- Avoid duplicated business logic.
+- Use async/await consistently.
+- Handle errors explicitly.
+- Follow ESLint and Prettier configurations.
+- Do not introduce unnecessary dependencies.
+
+## 13. Security Rules
+- Never hardcode credentials.
+- Never expose environment variables.
+- Never commit `.env`.
+- Validate and sanitize user input.
+- Use secure password hashing.
+- Protect against SQL injection.
+- Enforce role-based access control.
+- Do not expose private user information.
+
+## 14. Documentation Rules
+- Keep documentation synchronized with implementation.
+- Update `TODO.md` after completing development tasks.
+- Update `CHANGELOG.md` after every development phase.
+- Update `API.md` when API contracts change.
+- Update `ARCHITECTURE.md` when architectural decisions change.
+- Document important technical decisions in `DECISIONS.md`.
+- Record AI assistance honestly in `README.md`.
+
+## 15. Git and Commit Rules
+- One commit should represent one TDD step.
+- Use commit prefixes:
+  - `test:` for tests.
+  - `feat:` for implementation.
+  - `refactor:` for refactoring.
+- Do not combine unrelated changes.
+- AI-assisted commits must include the specified co-author trailer.
+- Never commit secrets, credentials, or `.env` files.
+
+## 16. Scope Restrictions
+- Do not implement payment processing.
+- Do not implement email notifications.
+- Do not implement seat maps.
+- Do not add features outside the PRD without approval.
+- Do not modify unrelated files.
+- Do not restructure the project without permission.
+- Do not create unnecessary documentation or configuration files.
+
+## 17. Response Rules
+- Keep responses concise and technical.
+- Explain only what is necessary.
+- Show only relevant changes or diffs.
+- Mention files created or modified.
+- Identify missing tests before proposing implementation.
+- Ask for approval before performing any explicitly restricted action.
+- Never claim that a command, test, build, or deployment succeeded unless it was actually executed and verified.
+
+## 18. Development Workflow
+For every development task, follow this sequence:
+
+1. Read the required context files.
+2. Understand the relevant requirements.
+3. Identify the affected files.
+4. Write the failing test (Red).
+5. Implement minimum functionality (Green).
+6. Refactor if necessary.
+7. Verify tests only when explicitly authorized.
+8. Update relevant documentation.
+9. Suggest updating `TODO.md` and `CHANGELOG.md`.
+10. Provide a concise summary of changes.
+
+**Final Principle:** Follow the project requirements, preserve the existing architecture, prioritize correctness and test coverage, and never perform actions without explicit authorization.
+:::
+
+**Save this content in `AGENTS.md`** and keep \`
+
+============ User ============
+It's completely wrong. Where it have a requirements. First requirement is that only edit the code when context window have some files in it. Second requirement, don't run any script if I ask them. For the backend folder, it should work for Node.js Express TypeScript. For the frontend, it will work for React, HTML, CSS. Always add agent.txt MD in the context
+
+============ ChatGPT ============
+Understood. You want `AGENTS.md` to define strict working rules for the AI coding agent, not repeat the project's business requirements.
+
+Here is the corrected version.
+
+:::writing{variant="document" id="48291"}
+# AGENTS.md — Project Agent Rules
+
+## 1. Context-First Development (MANDATORY)
+- Never create, edit, modify, delete, or refactor code unless the required project context files are available in the current context window.
+- Before starting any task, read the relevant project documentation.
+- Always include and read `AGENTS.md` as part of the project context.
+- Also read `CLAUDE.md`, `TODO.md`, `CHANGELOG.md`, and relevant files from `docs/`.
+- Check the existing implementation before modifying anything.
+- Never assume the contents of files that have not been provided or read.
+- If required context is missing, ask the user to provide it first.
+- Never generate implementation based on guesses.
+
+## 2. No Automatic Execution
+- Never execute any terminal command, script, code, test, build, installation, migration, or deployment automatically.
+- Do not run commands even if they appear necessary for completing a task.
+- Only provide commands when requested.
+- Execute nothing unless the user explicitly authorizes execution.
+- Always show the exact command separately when suggesting an execution step.
+
+## 3. Backend Technology Rules
+All backend development must use:
+
+- Node.js
+- Express.js
+- TypeScript
+- TypeScript strict mode
+- PostgreSQL (Supabase)
+- JWT authentication
+- Jest
+- ts-jest
+- Supertest
+
+Rules:
+- Keep backend code inside `backend/`.
+- Use TypeScript for backend implementation.
+- Follow Routes → Controllers → Services → Repositories architecture.
+- Keep database operations inside repositories.
+- Keep business logic inside services.
+- Keep HTTP handling inside controllers.
+- Use middleware for authentication, authorization, and error handling.
+- Never introduce another backend framework without approval.
+
+## 4. Frontend Technology Rules
+All frontend development must use:
+
+- React
+- HTML
+- CSS
+- Tailwind CSS
+
+Rules:
+- Keep frontend code inside `frontend/`.
+- Use React for UI components.
+- Use HTML for semantic structure.
+- Use CSS and Tailwind CSS for styling.
+- Keep frontend components reusable.
+- Maintain separation between UI components, pages, and API integration.
+- Do not introduce another frontend framework without approval.
+
+## 5. Strict Scope Control
+- Do only what the user explicitly requests.
+- Do not add extra features.
+- Do not create unnecessary files or folders.
+- Do not rename existing files without permission.
+- Do not change existing architecture without permission.
+- Do not refactor unrelated code.
+- Preserve existing functionality.
+- Make the smallest possible changes.
+
+## 6. TDD Rules
+- Always follow Red → Green → Refactor.
+- Write a failing test before implementation.
+- Only write implementation code when the corresponding test file exists and is available in the current context.
+- If the test file is missing, request permission to create the test first.
+- Implement only the minimum code required to pass the test.
+- Never skip the testing-first workflow.
+
+## 7. Database and Security Rules
+- Use Supabase PostgreSQL as the actual database.
+- Never replace the real database with an in-memory database.
+- Never hardcode database credentials or JWT secrets.
+- Read secrets from environment variables.
+- Never commit `.env` files.
+- Use parameterized SQL queries.
+- Maintain proper database constraints and foreign keys.
+- Protect private endpoints using JWT authentication.
+- Enforce user and admin authorization.
+
+## 8. Documentation Rules
+- Keep documentation synchronized with code changes.
+- Update `TODO.md` when tasks are completed.
+- Update `CHANGELOG.md` after each development phase.
+- Update API documentation when endpoints change.
+- Update architecture documentation when architectural decisions change.
+- Never invent completed work or test results.
+
+## 9. Git Rules
+- One commit should represent one TDD step.
+- Use commit prefixes:
+  - `test:`
+  - `feat:`
+  - `refactor:`
+- Never commit secrets.
+- Do not create commits or push changes without explicit permission.
+
+## 10. Minimal Response Rules
+- Keep responses short and precise.
+- Show only the requested files or changes.
+- Prefer diffs over reproducing entire files.
+- Do not provide unnecessary explanations.
+- Clearly mention which files were modified or created.
+
+## 11. Mandatory Context File
+- Always include `AGENTS.md` in the project context when working on any task.
+- Read it before every new development task.
+- Follow its rules throughout the entire conversation.
+- If the context window does not contain the required files, ask the user to provide them before proceeding.
+
+## 12. Final Rule
+**Context First → Understand Requirements → Test First → Minimum Implementation → Documentation Sync.**
+
+Never assume, never execute automatically, and never modify code without the required context and authorization.
+:::
+
+============ User ============
+why changelog.md file in short
+
+============ ChatGPT ============
+`CHANGELOG.md` records the history of changes made to your project.
+
+It helps track\:
+
+- **Added\:** New features.
+- **Changed\:** Modified functionality.
+- **Fixed\:** Bugs fixed.
+- **Removed\:** Deleted features.
+- **Version\:** Changes made in each release.
+
+**Example\:**
+
+```md
+## [1.0.0]
+### Added
+- User registration and login.
+- Event creation.
+- Ticket booking.
+
+### Fixed
+- Booking validation issue.
+```
+
+**Purpose\:** To know what changed, when it changed, and why.
+
+============ User ============
+hored-by: AI Tool Name <AI@users.noreply.github.com>" write for the chatgpt , claude and copolit and gemini
+
+============ ChatGPT ============
+Use these co-author trailers in your Git commit messages\:
+
+```text
+Co-authored-by: ChatGPT <noreply@openai.com>
+Co-authored-by: Claude <noreply@anthropic.com>
+Co-authored-by: GitHub Copilot <copilot@users.noreply.github.com>
+Co-authored-by: Gemini <gemini@users.noreply.google.com>
+```
