@@ -1,7 +1,11 @@
 import { eventCategories } from '../types/api'
 import type { Role } from '../types/api'
 
-export const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+const normalizedApiBaseUrl = configuredApiBaseUrl?.replace(/\/+$/, '')
+export const apiBaseUrl = normalizedApiBaseUrl
+  ? (/\/api$/i.test(normalizedApiBaseUrl) ? normalizedApiBaseUrl : `${normalizedApiBaseUrl}/api`)
+  : '/api'
 export const eventCacheTtlMs = 60_000
 export const bookingCacheTtlMs = 30_000
 export const apiTimeoutMs = 15_000
