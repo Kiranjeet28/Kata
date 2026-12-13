@@ -86,6 +86,11 @@ export function Dialog({ title, open, onClose, closeDisabled = false, describedB
       aria-modal="true"
       className="ui-dialog"
       onKeyDown={handleKeys}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        const bounds = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < bounds.left || event.clientX >= bounds.right || event.clientY < bounds.top || event.clientY >= bounds.bottom) close()
+      }}
       onCancel={(event) => { event.preventDefault(); close() }}
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

@@ -23,7 +23,7 @@ export default function AdminEventsPage() {
   const seatsTotal = catalog.data.events.reduce((total, event) => total + event.availableSeats, 0)
 
   return (
-    <PageSection title="Manage events">
+    <PageSection title="Manage events" action={<Button className="admin-add-event" aria-haspopup="dialog" onClick={() => setAdding(true)}><i className="fa-solid fa-plus" aria-hidden="true" /> Add Event</Button>}>
       <div className="admin-dashboard-tools">
         <div className="admin-dashboard-copy">
           <p>Keep your events, ticket inventory, and schedules in one place.</p>
@@ -32,7 +32,6 @@ export default function AdminEventsPage() {
             <div className="admin-stat"><i className="fa-solid fa-ticket" aria-hidden="true" /><span><strong>{seatsTotal}</strong><small>Seats available</small></span></div>
           </div>
         </div>
-        <Button className="admin-add-event" aria-haspopup="dialog" onClick={() => setAdding(true)}><i className="fa-solid fa-plus" aria-hidden="true" /> Add Event</Button>
       </div>
       <Dialog title="Add Event" open={adding} closeDisabled={pending} onClose={() => setAdding(false)}>
         <CreateEventForm onPending={setPending} submitLabel="Add Event" onSuccess={() => { setAdding(false); setNotice('Event added.') }} />

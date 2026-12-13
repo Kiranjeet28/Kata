@@ -89,9 +89,9 @@ test('keeps booking data and actions reachable on a narrow screen', async ({ pag
   await mockApi(page, { user: regularUser, bookings: [makeBooking()] })
   await page.goto('/bookings')
 
-  const table = page.getByRole('table', { name: /my bookings/i })
-  await expect(table.getByRole('cell', { name: /^confirmed$/i })).toBeVisible()
-  const action = table.getByRole('button', { name: /cancel booking/i })
+  const card = page.getByRole('list', { name: /my bookings/i }).getByRole('article')
+  await expect(card.getByText(/^confirmed$/i)).toBeVisible()
+  const action = card.getByRole('button', { name: /cancel booking/i })
   await action.focus()
   await expect(action).toBeFocused()
   await expect(action).toBeInViewport()

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 
-export function ConfirmationDialog({
+export function ConfirmDialog({
   title, description, open, pending = false, confirmLabel = 'Confirm', cancelLabel = 'Cancel',
   variant = 'destructive', onConfirm, onCancel, children,
 }: {
@@ -32,3 +32,5 @@ export function ConfirmationDialog({
     </Dialog>
   )
 }
+
+export const ConfirmationDialog = ConfirmDialog

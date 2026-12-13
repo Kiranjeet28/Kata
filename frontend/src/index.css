@@ -10,7 +10,7 @@
     font: var(--text-body)/1.5 var(--font-sans);
   }
 
-  h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; }
+  h1, h2, h3, h4 { font-family: var(--font-sans); font-weight: 700; line-height: 1.2; }
   h1 { font-size: var(--text-h1); }
   h2 { font-size: var(--text-h2); }
   h3 { font-size: var(--text-h3); }

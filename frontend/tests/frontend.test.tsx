@@ -255,13 +255,14 @@ describe('application routes and access', () => {
     respondToApp(user, booking)
     await open(routes.bookings)
 
-    expect(await screen.findByText(/^confirmed$/i)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /cancel booking/i }))
+    const table = within(await screen.findByRole('table', { name: 'My bookings' }))
+    expect(table.getByText(/^confirmed$/i)).toBeTruthy()
+    fireEvent.click(table.getByRole('button', { name: /cancel booking/i }))
     const confirmation = await screen.findByRole('dialog', { name: /cancel booking/i })
     fireEvent.click(within(confirmation).getByRole('button', { name: /confirm cancellation/i }))
 
-    expect(await screen.findByText(/^cancelled$/i)).toBeTruthy()
-    expect(screen.queryByText(/^confirmed$/i)).toBeNull()
+    expect(await table.findByText(/^cancelled$/i)).toBeTruthy()
+    expect(table.queryByText(/^confirmed$/i)).toBeNull()
     const requests = requestsTo(`/bookings/${booking.id}/cancel`)
     expect(requests).toHaveLength(1)
     expect(requests[0].method).toBe('post')

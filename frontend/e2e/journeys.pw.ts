@@ -51,7 +51,7 @@ test('an admin can reach event management through the main navigation', async ({
   await page.goto('/events')
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Manage Events', exact: true }).click()
 
-  await expect(page.getByRole('table', { name: 'Manage events' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Managed events' })).toBeVisible()
   await page.getByRole('button', { name: 'Add Event' }).click()
   await expect(page.getByRole('dialog', { name: 'Add Event' })).toBeVisible()
 })

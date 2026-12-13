@@ -33,7 +33,7 @@ it('shows the correct navigation for an admin and filters a user’s previously 
   invalidateEventQueries()
   server.use(...makeApiHandlers({ events: [makeEvent(), makeEvent({ id: 'second', name: 'Other event' })], bookings: [makeBooking()] }))
   const { user } = renderApp({ path: routes.events, user: regularUser })
-  await user.click(await screen.findByRole('button', { name: 'Previously Booked' }))
+  await user.click(await screen.findByRole('button', { name: 'Previously Booked 1' }))
   expect(await screen.findByRole('heading', { name: makeEvent().name })).toBeVisible()
   expect(screen.queryByRole('heading', { name: 'Other event' })).not.toBeInTheDocument()
 })

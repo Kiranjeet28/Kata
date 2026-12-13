@@ -4,7 +4,7 @@ import { useEventBookings } from '../context/eventBookingState'
 import type { CreateEventInput, Event, UpdateEventInput } from '../types/api'
 import { normalizeApiError } from '../utils/errors'
 import { EventForm } from './EventForm'
-import { Button, ConfirmationDialog, Dialog, ErrorMessage, Form, Input } from './ui'
+import { Button, ConfirmDialog, Dialog, ErrorMessage, Form, Input } from './ui'
 
 type Action = 'Edit event' | 'Delete event' | 'Add seats'
 const actions: Action[] = ['Edit event', 'Delete event', 'Add seats']
@@ -70,9 +70,9 @@ export function EventManagementActions({ event, onSuccess }: { event: Event; onS
       <Dialog title="Edit event" open={action === 'Edit event'} closeDisabled={pending} onClose={() => setAction(null)}>
         <EventForm event={event} pending={pending} error={error} submitLabel="Save changes" onSubmit={edit} />
       </Dialog>
-      <ConfirmationDialog
+      <ConfirmDialog
         title="Delete event"
-        description={`Delete ${event.name}?`}
+        description={`Delete ${event.name}? This can't be undone.`}
         open={action === 'Delete event'}
         pending={pending}
         confirmLabel="Confirm deletion"
@@ -80,7 +80,7 @@ export function EventManagementActions({ event, onSuccess }: { event: Event; onS
         onCancel={() => setAction(null)}
       >
         {error && <ErrorMessage error={error} variant="inline" />}
-      </ConfirmationDialog>
+      </ConfirmDialog>
       <Dialog title="Add seats" open={action === 'Add seats'} closeDisabled={pending} onClose={() => setAction(null)}>
         <Form pending={pending} onSubmit={addSeats}>
           <p>Current available seats: {event.availableSeats}</p>

@@ -18,11 +18,18 @@ export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
   const started = Date.parse(event.date) <= now
   const unavailable = started ? 'Event Started' : event.availableSeats <= 0 ? 'Sold Out' : undefined
   const bookingError = started ? 'This event has already started.' : error
+  const quantity = Number(tickets)
+  const quantityValid = Number.isSafeInteger(quantity) && quantity > 0 && quantity <= event.availableSeats
+
+  function adjustQuantity(change: -1 | 1) {
+    const next = Number.isSafeInteger(quantity) ? quantity + change : 1
+    setTickets(String(Math.max(1, Math.min(event.availableSeats, next))))
+    setError('')
+  }
 
   async function submit(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault()
     if (pending) return
-    const quantity = Number(tickets)
     if (!Number.isSafeInteger(quantity) || quantity < 1) {
       setError('Enter a whole number of tickets greater than zero.')
       return
@@ -60,9 +67,13 @@ export function BookTicketsForm({ event, now }: { event: Event; now: number }) {
       <Dialog title="Book tickets" open={open} closeDisabled={pending} onClose={() => setOpen(false)}>
         <Form pending={pending} onSubmit={submit} noValidate>
           <div><p className="font-semibold">{event.name}</p><p className="text-caption text-muted">{formatPrice(event.price)} per ticket · {event.availableSeats} available</p></div>
-          <Input label="Tickets" name="quantity" type="number" min={1} max={event.availableSeats} step={1} required value={tickets} onChange={(change) => setTickets(change.target.value)} />
-          {Number.isSafeInteger(Number(tickets)) && Number(tickets) > 0 && Number(tickets) <= event.availableSeats && (
-            <p className="flex justify-between rounded-lg bg-soft p-3 font-semibold"><span>Total</span>{formatPrice(event.price * Number(tickets))}</p>
+          <div className="booking-quantity">
+            <Button variant="outline" size="icon" aria-label="Remove one ticket" disabled={pending || started || !quantityValid || quantity <= 1} onClick={() => adjustQuantity(-1)}>−</Button>
+            <Input label="Tickets" name="quantity" type="number" min={1} max={event.availableSeats} step={1} required value={tickets} onChange={(change) => setTickets(change.target.value)} />
+            <Button variant="outline" size="icon" aria-label="Add one ticket" disabled={pending || started || event.availableSeats <= 0 || quantity >= event.availableSeats} onClick={() => adjustQuantity(1)}>+</Button>
+          </div>
+          {quantityValid && (
+            <p aria-live="polite" className="flex justify-between rounded-lg bg-soft p-3 font-semibold"><span>Total</span>{formatPrice(event.price * quantity)}</p>
           )}
           {bookingError && <ErrorMessage error={bookingError} variant="inline" />}
           <Button type="submit" disabled={started} loading={pending}>Confirm booking</Button>
