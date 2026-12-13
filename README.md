@@ -8,6 +8,22 @@ A React single-page app for browsing upcoming events, reserving tickets, and man
 
 Start from the demo homepage and use the app navigation. The current deployment returns 404 on a direct visit to `/bookings` or a refresh of `/login`. The screenshots below show the newer local build.
 
+## Live demo access for reviewers
+
+### Admin review
+
+1. Open the live demo from the link above and choose **Log in** from the app menu.
+2. Sign in as `kiranjeetkour144@gmail.com` with the password `iamjeet8eeeew3333`.
+3. Open **Manage Events** to review the Admin dashboard and the 30 events labeled **Demo**.
+
+### New user registration
+
+1. Choose **Register** from the app menu and submit your email address and password.
+2. Open the inbox for the address you registered. If you used Gmail, check your Gmail inbox and Spam folder for the Supabase confirmation email. Follow its confirmation link.
+3. Return to the live demo and choose **Log in**. Use the same email address and password.
+
+With the built-in email provider, Supabase Auth sends up to **two auth emails per hour across the project**. Signup confirmations and other auth emails, such as password resets, share this quota. Confirmed accounts can continue to sign in with their password when the email quota is exhausted. If registration reports an email rate limit, wait for the quota to reset before trying again. See the [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits).
+
 ## Technology stack
 
 | Layer | Technology |
