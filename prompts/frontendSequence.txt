@@ -1,0 +1,1202 @@
+Event Ticket Booking System Incubyte Assessment(1).pdf
+PDF
+for building of frontend of this website is this sequence is ok
+Yes, your previous frontend development sequence is mostly correct. After reviewing the Incubyte Event Ticket Booking System assessment PDF, I recommend changing the order of a few phases and adding some missing requirements.
+
+The assessment requires a React SPA using HTML5, CSS3 and Tailwind CSS, with authentication, event management, booking, cancellation, and admin functionality. 
+Event Ticket Booking System Incubyte Assessment(1).pdf
+
+1. Corrections required in the previous sequence
+Previous sequence
+
+Recommended correction
+
+Shared components in Phase 10
+
+Create foundational components before developing pages.
+
+UI/UX near the end
+
+Establish the design system before implementation.
+
+Responsive design in Phase 11
+
+Develop responsive components from the beginning.
+
+Testing in Phase 12
+
+Follow TDD during every development phase.
+
+Git commits in Phase 14
+
+Commit after each meaningful development step.
+
+Admin seat management
+
+Explicitly implement the Add Seats functionality.
+
+Event creation form
+
+Include the unique event code field.
+
+Event Details page
+
+Optional, not explicitly required.
+
+Separate Booking Confirmation page
+
+Optional, not explicitly required.
+
+Admin statistics
+
+Optional and dependent on available APIs.
+
+2. Correct frontend development sequence
+Since your backend is already completed, I recommend the following order.
+
+Phase
+
+Development task
+
+Main objective
+
+1
+
+Backend API analysis
+
+Understand endpoints, payloads, responses and errors
+
+2
+
+Frontend project setup
+
+React, Tailwind, TypeScript, dependencies and environment
+
+3
+
+Frontend architecture
+
+Folder structure, routing and state management
+
+4
+
+UI/UX planning
+
+Wireframes, page layouts, colors and typography
+
+5
+
+Testing environment
+
+Vitest, React Testing Library and API mocking
+
+6
+
+Shared components
+
+Buttons, inputs, cards, modals, Navbar and layouts
+
+7
+
+API integration layer
+
+API client, JWT handling and error handling
+
+8
+
+Authentication
+
+Registration, login, logout and protected routes
+
+9
+
+Event dashboard
+
+Upcoming events, search and filters
+
+10
+
+Ticket booking
+
+Quantity selection, validation and confirmation
+
+11
+
+My Bookings
+
+Booking history and cancellation
+
+12
+
+Admin Dashboard
+
+Add, edit, delete events and add seats
+
+13
+
+Integration testing
+
+Complete frontend-backend workflows
+
+14
+
+UI/UX verification
+
+Responsiveness, accessibility and browser compatibility
+
+15
+
+Code optimization
+
+Clean code, performance and maintainability
+
+16
+
+Documentation
+
+README, screenshots, test reports and AI history
+
+17
+
+Deployment
+
+Production build and deployment (optional)
+
+3. Frontend application flow
+
+4. Required frontend API integration
+These are the endpoints specified in your assessment. 
+Event Ticket Booking System Incubyte Assessment(1).pdf
+
+Feature
+
+Method
+
+API endpoint
+
+Registration
+
+POST
+
+/api/auth/register
+
+Login
+
+POST
+
+/api/auth/login
+
+Upcoming events
+
+GET
+
+/api/events
+
+Search and filter
+
+GET
+
+/api/events/search
+
+Book tickets
+
+POST
+
+/api/events/:id/book
+
+My Bookings
+
+GET
+
+/api/bookings/me
+
+Cancel booking
+
+POST
+
+/api/bookings/:id/cancel
+
+Add event
+
+POST
+
+/api/events
+
+Update event
+
+PUT
+
+/api/events/:id
+
+Delete event
+
+DELETE
+
+/api/events/:id
+
+Add seats
+
+POST
+
+/api/events/:id/add-seats
+
+Important: The assessment does not specify a separate API for individual event details or admin statistics. Verify your existing backend before implementing those optional features.
+
+5. Recommended frontend tech stack
+Technology
+
+Purpose
+
+React
+
+UI development
+
+TypeScript
+
+Type safety
+
+HTML5
+
+Semantic structure
+
+CSS3
+
+Styling
+
+Tailwind CSS
+
+Responsive UI
+
+Vite
+
+Development and build tool
+
+React Router
+
+Navigation
+
+Axios
+
+API communication
+
+Context API
+
+Authentication state
+
+Vitest
+
+Unit testing
+
+React Testing Library
+
+Component testing
+
+MSW
+
+API mocking
+
+Playwright
+
+End-to-end testing
+
+ESLint
+
+Code quality
+
+Prettier
+
+Code formatting
+
+HTML5, CSS3, Tailwind and React are mandatory. The remaining technologies are my recommendations, not assessment requirements.
+
+6. Development cycle for every feature
+1
+
+Understand requirement
+
+Review the assessment and existing API contract
+2
+
+RED — Write failing tests
+
+Define expected frontend behavior
+3
+
+GREEN — Implement feature
+
+Write minimum code to pass the tests
+4
+
+REFACTOR — Improve code
+
+Improve structure and maintainability
+5
+
+Verify feature
+
+Check API integration, UI and responsiveness
+6
+
+Git commit
+
+Descriptive message and AI co-author when applicable
+7
+
+Move to next feature
+
+Repeat the development cycle
+The assessment specifically expects a visible RED → GREEN → REFACTOR pattern in Git history, particularly for backend logic, along with meaningful test coverage. 
+Event Ticket Booking System Incubyte Assessment(1).pdf
+
+7. Final assessment checklist
+Frontend completion tracker
+0/22
+
+0% completed
+
+Registration and login
+
+JWT authentication integration
+
+Upcoming events dashboard
+
+Search by event name
+
+Filter by venue and category
+
+Filter by date range and price range
+
+Ticket booking and quantity validation
+
+Disable booking for sold-out and past events
+
+My Bookings page
+
+Booking cancellation
+
+Admin add event
+
+Admin update event
+
+Admin delete event
+
+Admin add seats
+
+Unique event code validation and error handling
+
+Responsive UI
+
+Frontend test report
+
+Frequent Git commits with AI co-authorship where applicable
+
+README and application screenshots
+
+Complete, unedited AI chat history in prompts/
+
+My AI Usage documentation
+
+Final submission verification
+My recommendation: Follow this revised 17-phase sequence rather than the previous 232-step sequence. It is better organized around frontend architecture, dependencies, API integration and TDD.
+
+Your first step should be Backend API Analysis, not UI coding. I have verified the sequence against the assessment PDF, but I have not inspected your actual backend code or tested its endpoints.
+
+rewrite a sequence of implementation again
+Event Ticket Booking System – Frontend Implementation Sequence
+Technology Stack: React, TypeScript, HTML5, CSS3, Tailwind CSS, Vite.
+
+Development approach: API-first development, component-based architecture, responsive design and Test-Driven Development (TDD).
+
+Scope: Frontend only. Integrate with the existing backend without unnecessarily modifying backend functionality.
+
+Complete and test each phase before moving to the next phase.
+
+Phase 1: Backend API Analysis
+Review the existing backend architecture.
+
+Identify all available API endpoints.
+
+Understand API request and response structures.
+
+Identify required and optional request fields.
+
+Understand JWT authentication.
+
+Understand Admin and User permissions.
+
+Review backend validation and business rules.
+
+Identify API error responses and status codes.
+
+Verify frontend and backend connectivity requirements.
+
+Document the API contracts.
+
+Phase 2: Frontend Project Setup
+Initialize the React and TypeScript project.
+
+Configure Vite.
+
+Configure Tailwind CSS.
+
+Install required dependencies.
+
+Configure environment variables.
+
+Configure the backend API base URL.
+
+Configure ESLint and Prettier.
+
+Configure development and production build scripts.
+
+Create the frontend folder structure.
+
+Verify the frontend project configuration.
+
+Phase 3: Frontend Architecture
+Define the component-based architecture.
+
+Define application routes.
+
+Define public and protected routes.
+
+Define Admin-only routes.
+
+Define TypeScript interfaces and types.
+
+Define authentication state management.
+
+Define event and booking state management.
+
+Separate API services from UI components.
+
+Define reusable utility functions.
+
+Define constants and configuration files.
+
+Define error-handling architecture.
+
+Phase 4: UI/UX Design Planning
+Identify all required application pages.
+
+Define the user navigation flow.
+
+Define the Admin navigation flow.
+
+Create page wireframes.
+
+Define the application color palette.
+
+Define typography and font sizes.
+
+Define spacing and alignment standards.
+
+Define button and input styles.
+
+Define card, modal and table designs.
+
+Define responsive breakpoints.
+
+Define loading, error, success and empty states.
+
+Define accessibility requirements.
+
+Establish a consistent design system.
+
+Phase 5: Testing Environment Setup
+Configure Vitest.
+
+Configure React Testing Library.
+
+Configure API mocking using MSW.
+
+Configure Playwright for end-to-end testing.
+
+Configure test coverage reporting.
+
+Create test utilities and mock data.
+
+Define unit testing standards.
+
+Define component testing standards.
+
+Define integration testing standards.
+
+Define end-to-end testing scenarios.
+
+Verify the testing environment.
+
+Phase 6: Shared Components and Application Layout
+Create the root application layout.
+
+Create the Navbar component.
+
+Create the Footer component.
+
+Create the responsive navigation menu.
+
+Create reusable Button components.
+
+Create reusable Input components.
+
+Create reusable Select components.
+
+Create reusable form components.
+
+Create reusable Card components.
+
+Create reusable Modal components.
+
+Create reusable confirmation dialogs.
+
+Create reusable loading indicators.
+
+Create reusable error message components.
+
+Create reusable success notification components.
+
+Create reusable empty-state components.
+
+Create the Not Found page.
+
+Create an application error boundary.
+
+Test shared components.
+
+Phase 7: API Integration Layer
+Create a centralized API client.
+
+Configure the API base URL.
+
+Configure request and response handling.
+
+Implement JWT token handling according to the existing backend authentication contract.
+
+Attach authentication tokens to protected requests.
+
+Handle unauthorized requests.
+
+Handle forbidden requests.
+
+Handle network errors.
+
+Handle server errors.
+
+Create authentication API services.
+
+Create event API services.
+
+Create booking API services.
+
+Create Admin API services.
+
+Test API services using mocked responses.
+
+Verify integration with the existing backend.
+
+Phase 8: User Authentication
+Create the Registration page.
+
+Add registration form fields according to the backend contract.
+
+Implement registration form validation.
+
+Integrate the registration API.
+
+Display registration success and error messages.
+
+Create the Login page.
+
+Add login form fields.
+
+Implement login form validation.
+
+Integrate the login API.
+
+Implement authentication state management.
+
+Implement session persistence.
+
+Implement protected routes.
+
+Implement Admin-only routes.
+
+Implement role-based navigation.
+
+Implement logout functionality.
+
+Handle expired or invalid authentication tokens.
+
+Implement appropriate authentication redirects.
+
+Test the complete authentication flow.
+
+Phase 9: Event Homepage and Dashboard
+Create the Events Homepage.
+
+Create the reusable Event Card component.
+
+Integrate the upcoming events API.
+
+Display event name.
+
+Display event code.
+
+Display event venue.
+
+Display event category.
+
+Display event date and time.
+
+Display ticket price.
+
+Display available seats.
+
+Display event availability status.
+
+Add the Book Ticket button to each event.
+
+Disable booking for sold-out events.
+
+Disable booking for events that have already started.
+
+Implement loading states.
+
+Implement empty states.
+
+Implement API error states.
+
+Test event listing and availability.
+
+Phase 10: Event Search and Filters
+Create the event search bar.
+
+Implement search by event name.
+
+Implement filtering by venue.
+
+Implement filtering by category.
+
+Implement filtering by date range.
+
+Implement filtering by price range.
+
+Integrate the event search API.
+
+Implement combined search and filters.
+
+Implement search debouncing where appropriate.
+
+Implement filter validation.
+
+Implement the Clear Filters functionality.
+
+Display search results.
+
+Display a No Results message.
+
+Prevent outdated API responses from replacing newer search results.
+
+Test individual and combined filters.
+
+Phase 11: Ticket Booking
+Create the ticket booking modal or form.
+
+Display selected event information.
+
+Display the ticket price.
+
+Display available seats.
+
+Create the ticket quantity selector.
+
+Validate that the ticket quantity is a whole number.
+
+Validate that the ticket quantity is at least one.
+
+Validate that the ticket quantity does not exceed available seats.
+
+Calculate the estimated total booking price dynamically.
+
+Add the Confirm Booking button.
+
+Integrate the ticket booking API.
+
+Prevent duplicate booking submissions while a request is processing.
+
+Handle insufficient seat availability.
+
+Handle sold-out events.
+
+Handle events that have already started.
+
+Display booking success messages.
+
+Display booking error messages.
+
+Display booking confirmation using the backend response.
+
+Refresh event seat availability after successful booking.
+
+Provide navigation to My Bookings.
+
+Test successful and unsuccessful booking scenarios.
+
+Phase 12: My Bookings
+Create the My Bookings page.
+
+Create reusable Booking Card or Booking Table components.
+
+Integrate the My Bookings API.
+
+Display bookings belonging to the authenticated user.
+
+Display event information.
+
+Display booked ticket quantity.
+
+Display the recorded total booking price.
+
+Display booking date and time.
+
+Display booking status.
+
+Visually distinguish confirmed and cancelled bookings.
+
+Add the Cancel Booking button.
+
+Disable cancellation for events that have already started.
+
+Disable cancellation for already cancelled bookings.
+
+Create the cancellation confirmation dialog.
+
+Integrate the booking cancellation API.
+
+Prevent duplicate cancellation submissions.
+
+Display cancellation success messages.
+
+Display cancellation error messages.
+
+Refresh booking status after successful cancellation.
+
+Refresh event seat availability.
+
+Handle unauthorized cancellation responses.
+
+Implement loading, error and empty states.
+
+Test booking history and cancellation.
+
+Phase 13: Admin Dashboard
+Create the Admin Dashboard layout.
+
+Implement Admin-only access.
+
+Create the Admin navigation menu.
+
+Create the Manage Events page.
+
+Fetch events available through the existing backend API.
+
+Display events in a responsive table or card layout.
+
+Display event codes and event details.
+
+Display available seats.
+
+Add the Create Event button.
+
+Add the Edit Event button.
+
+Add the Delete Event button.
+
+Add the Add Seats button.
+
+Handle unauthorized access.
+
+Test Admin Dashboard functionality.
+
+Phase 14: Admin – Create Event
+Create the Add Event form.
+
+Add the unique event code field.
+
+Add the event name field.
+
+Add the venue field.
+
+Add the category field.
+
+Add the date and time fields.
+
+Add the ticket price field.
+
+Add the available seats field.
+
+Implement form validation according to backend requirements.
+
+Integrate the Create Event API.
+
+Handle duplicate event code errors.
+
+Display validation and API errors.
+
+Display event creation success messages.
+
+Refresh the event list.
+
+Test event creation functionality.
+
+Phase 15: Admin – Update Event
+Create the Edit Event form.
+
+Populate the form with existing event information.
+
+Allow modification of supported event fields.
+
+Implement form validation.
+
+Integrate the Update Event API.
+
+Handle duplicate event code errors.
+
+Display update success messages.
+
+Display update error messages.
+
+Refresh event information.
+
+Test event update functionality.
+
+Phase 16: Admin – Delete Event
+Implement the Delete Event button.
+
+Create the delete confirmation dialog.
+
+Integrate the Delete Event API.
+
+Prevent duplicate deletion requests.
+
+Display deletion success messages.
+
+Display deletion error messages.
+
+Refresh the event list after successful deletion.
+
+Test event deletion functionality.
+
+Phase 17: Admin – Add Seats
+Create the Add Seats form or modal.
+
+Display current seat availability.
+
+Add the additional seat quantity field.
+
+Validate the additional seat quantity according to the backend contract.
+
+Integrate the Add Seats API.
+
+Display seat addition success messages.
+
+Display seat addition error messages.
+
+Refresh available seat information.
+
+Test seat addition functionality.
+
+The Add Seats functionality is a separate mandatory requirement in the Incubyte assessment, not simply part of editing an event. 
+Event Ticket Booking System Incubyte Assessment(1).pdf
+
+Phase 18: Responsive Design and Accessibility Verification
+Verify desktop layouts.
+
+Verify tablet layouts.
+
+Verify mobile layouts.
+
+Verify responsive navigation.
+
+Verify responsive forms.
+
+Verify responsive Event Cards.
+
+Verify responsive Booking Cards.
+
+Verify responsive Admin tables.
+
+Verify responsive modals.
+
+Fix horizontal scrolling and overflow issues.
+
+Verify keyboard navigation.
+
+Verify logical focus order.
+
+Verify visible focus indicators.
+
+Verify color contrast.
+
+Verify form labels and accessibility attributes.
+
+Verify screen reader compatibility.
+
+Verify cross-browser compatibility.
+
+Fix identified UI/UX issues.
+
+Phase 19: Final Testing and Quality Assurance
+Run all frontend unit tests.
+
+Run all component tests.
+
+Run all integration tests.
+
+Run all end-to-end tests.
+
+Test complete registration and login flows.
+
+Test event listing, search and filtering.
+
+Test successful ticket booking.
+
+Test invalid ticket quantities.
+
+Test sold-out and past-event restrictions.
+
+Test booking cancellation.
+
+Test booking ownership restrictions.
+
+Test Admin event creation.
+
+Test Admin event updates.
+
+Test Admin event deletion.
+
+Test Admin seat addition.
+
+Test role-based access restrictions.
+
+Test expired authentication sessions.
+
+Test network failures.
+
+Test server error handling.
+
+Test concurrent booking and stale seat availability responses.
+
+Perform regression testing.
+
+Review test coverage.
+
+Generate the final test report.
+
+Phase 20: Code Quality and Performance Optimization
+Review frontend architecture.
+
+Review component responsibilities.
+
+Follow SOLID principles where applicable.
+
+Remove duplicate code.
+
+Remove unused components and dependencies.
+
+Remove unnecessary console logs.
+
+Improve variable and function naming.
+
+Improve component reusability.
+
+Optimize unnecessary re-renders.
+
+Optimize unnecessary API requests.
+
+Implement lazy loading where beneficial.
+
+Optimize static assets.
+
+Verify environment variable usage.
+
+Ensure sensitive credentials are not exposed.
+
+Run linting and formatting checks.
+
+Verify TypeScript type safety.
+
+Verify the production build.
+
+Fix remaining errors and warnings.
+
+Phase 21: Documentation and Submission
+Update the README file.
+
+Document the frontend technology stack.
+
+Document the frontend architecture.
+
+Document the folder structure.
+
+Document environment variables.
+
+Document frontend installation instructions.
+
+Document frontend execution instructions.
+
+Document frontend testing instructions.
+
+Document API integration.
+
+Add application screenshots.
+
+Add the final test report.
+
+Review Git commit history.
+
+Verify AI co-authorship in AI-assisted commits.
+
+Update the My AI Usage section.
+
+Save complete, unedited AI chat sessions in the root prompts/ folder, allowing only the assessment's permitted redactions.
+
+Verify repository submission requirements.
+
+Deploy the frontend (optional).
+
+Verify the final application.
+
+Verify the final submission.
+
+The documentation, AI co-authorship, test report and AI chat history are mandatory assessment deliverables. 
+Event Ticket Booking System Incubyte Assessment(1).pdf
+
+Final implementation order
+Phase
+
+Implementation
+
+1
+
+Backend API Analysis
+
+2
+
+Frontend Project Setup
+
+3
+
+Frontend Architecture
+
+4
+
+UI/UX Design Planning
+
+5
+
+Testing Environment Setup
+
+6
+
+Shared Components and Layout
+
+7
+
+API Integration Layer
+
+8
+
+User Authentication
+
+9
+
+Event Homepage and Dashboard
+
+10
+
+Event Search and Filters
+
+11
+
+Ticket Booking
+
+12
+
+My Bookings
+
+13
+
+Admin Dashboard
+
+14
+
+Admin – Create Event
+
+15
+
+Admin – Update Event
+
+16
+
+Admin – Delete Event
+
+17
+
+Admin – Add Seats
+
+18
+
+Responsive Design and Accessibility Verification
+
+19
+
+Final Testing and Quality Assurance
+
+20
+
+Code Quality and Performance Optimization
+
+21
+
+Documentation and Submission
+
+Mandatory development workflow for every feature
+Requirement and API Analysis
+
+RED — Write failing tests
+
+GREEN — Implement functionality
+
+REFACTOR — Improve code quality
+
+Verify API integration
+
+Verify UI and responsiveness
+
+Git commit with AI co-author, if applicable
+
+Update documentation
+
+Proceed to the next feature
+
+Important implementation rules
+Do not recreate the completed backend.
+
+Always review the existing API contract before implementing frontend functionality.
+
+Follow TDD from the beginning, not only in Phase 19.
+
+Implement responsive design during component development, not only in Phase 18.
+
+Make frequent Git commits throughout development.
+
+Treat backend validation and authorization as authoritative.
+
+Complete and verify each feature before proceeding.
+
+Avoid unnecessary features that are not required by the assessment.
+
+Total: 21 phases and 317 implementation steps.
+
+This sequence is aligned with your assessment PDF. I have intentionally excluded separate Event Details pages, separate Booking Confirmation pages, payment gateways and Admin analytics because they are not mandatory requirements. TypeScript, Vite, Vitest, MSW and Playwright are recommended technology choices. Your actual backend API contracts still need to be verified in Phase 1.
