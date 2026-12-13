@@ -111,13 +111,17 @@ Event fields:
 ```json
 {
   "id": "event-id",
+  "eventCode": "EVT-00000000000000000000000000000001",
   "name": "Summer Jazz Festival",
   "venue": "Riverside Hall",
-  "category": "Music",
+  "category": "concert",
   "date": "2099-07-14T19:00:00.000Z",
-  "price": 45
+  "price": 45,
+  "availableSeats": 120
 }
 ```
+
+Supported categories are `concert`, `conference`, `sports`, and `theatre`.
 
 ### List Upcoming Events
 
@@ -131,6 +135,8 @@ Optional query parameters:
 | `venue` | string | Exact venue filter |
 | `category` | string | Exact category filter |
 | `date` | `YYYY-MM-DD` | Exact UTC date filter |
+| `startDate` | `YYYY-MM-DD` | First UTC date in the range, inclusive |
+| `endDate` | `YYYY-MM-DD` | Last UTC date in the range, inclusive |
 | `minPrice` | number | Minimum price |
 | `maxPrice` | number | Maximum price |
 | `page` | positive integer | Page number |
@@ -154,13 +160,13 @@ Without pagination:
 
 Authentication: required
 
-Supports the same `name`, `venue`, `category`, `date`, `minPrice`, `maxPrice`,
+Supports the same `name`, `venue`, `category`, `date`, `startDate`, `endDate`, `minPrice`, `maxPrice`,
 `page`, `limit`, `sortBy`, and `sortOrder` query parameters as event listing.
 
 Example:
 
 ```http
-GET /api/events/search?name=Summer&category=Music&minPrice=20&maxPrice=60
+GET /api/events/search?name=Summer&category=concert&minPrice=20&maxPrice=60
 ```
 
 With pagination:
@@ -191,11 +197,14 @@ Request:
 {
   "name": "Summer Jazz Festival",
   "venue": "Riverside Hall",
-  "category": "Music",
+  "category": "concert",
   "date": "2099-07-14T19:00:00.000Z",
-  "price": 45
+  "price": 45,
+  "availableSeats": 120
 }
 ```
+
+The database generates a unique `eventCode` for each new event. The API ignores client-supplied codes.
 
 Success: `201 Created`
 
@@ -203,11 +212,13 @@ Success: `201 Created`
 {
   "event": {
     "id": "event-id",
+    "eventCode": "EVT-00000000000000000000000000000001",
     "name": "Summer Jazz Festival",
     "venue": "Riverside Hall",
-    "category": "Music",
+    "category": "concert",
     "date": "2099-07-14T19:00:00.000Z",
-    "price": 45
+    "price": 45,
+    "availableSeats": 120
   }
 }
 ```
@@ -226,11 +237,13 @@ Request fields are optional:
 {
   "name": "Updated Festival Name",
   "venue": "Updated Hall",
-  "category": "Music",
+  "category": "concert",
   "date": "2099-07-14T19:00:00.000Z",
   "price": 50
 }
 ```
+
+Updating an event preserves its original `eventCode`.
 
 Success: `200 OK`
 
@@ -238,11 +251,13 @@ Success: `200 OK`
 {
   "event": {
     "id": "event-id",
+    "eventCode": "EVT-00000000000000000000000000000001",
     "name": "Updated Festival Name",
     "venue": "Updated Hall",
-    "category": "Music",
+    "category": "concert",
     "date": "2099-07-14T19:00:00.000Z",
-    "price": 50
+    "price": 50,
+    "availableSeats": 120
   }
 }
 ```
@@ -256,6 +271,8 @@ Authentication: required
 Role: `ADMIN`
 
 Success: `204 No Content`
+
+An event with related bookings or ticket holds returns `409 Conflict`.
 
 ### Add Seats
 
@@ -308,6 +325,12 @@ Booking fields:
 ```
 
 The server derives `total_price` from the event price and never trusts a client-supplied price.
+
+Responses also include `userId`, `eventId`, `tickets`, `unitPrice`, `totalPrice`, and `bookedAt`.
+New bookings snapshot `userName` (the profile name, or email when no name is set), `eventCode`,
+`eventName`, `venue`, `category`, and `eventDateTime`. The `event` object contains the event
+details used for display. Booking history includes `currentEventDateTime` for cancellation eligibility
+and uses the current event details when a legacy booking has no snapshot.
 
 ### Create Booking
 

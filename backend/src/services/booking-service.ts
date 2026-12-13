@@ -3,7 +3,16 @@ import { z } from 'zod';
 import { env } from '../config/env';
 import type { Booking } from '../types/booking';
 import type { BookingHold } from '../types/booking-hold';
+import { EVENT_CATEGORIES } from '../types/event';
 import { HttpError } from '../utils/http-error';
+
+const bookedEventSchema = z.object({
+  name: z.string(),
+  date: z.string(),
+  eventCode: z.string().optional(),
+  venue: z.string().optional(),
+  category: z.enum(EVENT_CATEGORIES).optional(),
+});
 
 const bookingSchema = z.object({
   id: z.string(),
@@ -13,6 +22,28 @@ const bookingSchema = z.object({
   total_price: z.number(),
   booking_date: z.string(),
   status: z.enum(['confirmed', 'cancelled']),
+  user_name: z.string().nullish(),
+  event_snapshot: bookedEventSchema.nullish(),
+  event: bookedEventSchema.nullish(),
+}).transform(({ user_name, event_snapshot, event, ...booking }) => {
+  const details = event_snapshot ?? event ?? undefined;
+  return {
+    ...booking,
+    userId: booking.user_id,
+    userName: user_name ?? undefined,
+    eventId: booking.event_id,
+    eventCode: details?.eventCode,
+    eventName: details?.name,
+    venue: details?.venue,
+    category: details?.category,
+    eventDateTime: details?.date,
+    tickets: booking.quantity,
+    unitPrice: booking.total_price / booking.quantity,
+    totalPrice: booking.total_price,
+    bookedAt: booking.booking_date,
+    event: details,
+    currentEventDateTime: event?.date,
+  };
 });
 
 const bookingHoldSchema = z.object({
@@ -157,7 +188,7 @@ export const getMyBookings = async (
   const client = createBookingClient(accessToken);
   const { data, error } = await client
     .from('bookings')
-    .select('id, user_id, event_id, quantity, total_price, booking_date, status')
+    .select('id, user_id, event_id, quantity, total_price, booking_date, status, user_name, event_snapshot, event:events(name,date,eventCode:event_code,venue,category)')
     .eq('user_id', userId)
     .order('booking_date', { ascending: false });
 

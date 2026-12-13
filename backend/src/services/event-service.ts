@@ -88,6 +88,12 @@ export const getUpcomingEvents = async (
   if (filters.minPrice !== undefined) {
     query = query.gte('price', filters.minPrice);
   }
+  if (filters.startDate) query = query.gte('date', `${filters.startDate}T00:00:00.000Z`);
+  if (filters.endDate) {
+    const end = new Date(`${filters.endDate}T00:00:00.000Z`);
+    end.setUTCDate(end.getUTCDate() + 1);
+    query = query.lt('date', end.toISOString());
+  }
   if (filters.maxPrice !== undefined) {
     query = query.lte('price', filters.maxPrice);
   }
@@ -148,9 +154,10 @@ export const updateEvent = async (
   accessToken: string,
 ): Promise<Event> => {
   const { availableSeats, ...eventFields } = input;
-  const updateFields = availableSeats === undefined
-    ? eventFields
-    : { ...eventFields, available_seats: availableSeats };
+  const updateFields = {
+    ...eventFields,
+    ...(availableSeats === undefined ? {} : { available_seats: availableSeats }),
+  };
   const { data, error } = await createEventsClient(accessToken)
     .from('events')
     .update(updateFields)
@@ -180,6 +187,7 @@ export const deleteEvent = async (
     .maybeSingle();
 
   if (error) {
+    if (error.code === '23503') throw new HttpError(409, 'This event has booking records or ticket holds and cannot be deleted');
     throw error;
   }
   if (!data) {

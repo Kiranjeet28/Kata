@@ -47,6 +47,30 @@ create table if not exists public.booking_holds (
   status text not null default 'held'
 );
 
+alter table public.bookings
+  add column if not exists user_name text,
+  add column if not exists event_snapshot jsonb;
+
+create or replace function public.capture_booking_details()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.user_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'full_name', ''), auth.jwt() ->> 'email');
+  select jsonb_build_object(
+    'eventCode', event_code, 'name', name, 'venue', venue, 'category', category, 'date', date
+  ) into new.event_snapshot
+  from public.events
+  where id = new.event_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists capture_booking_details on public.bookings;
+create trigger capture_booking_details before insert on public.bookings
+  for each row execute function public.capture_booking_details();
+
 alter table public.events
   drop constraint if exists events_available_seats_nonnegative;
 alter table public.events
